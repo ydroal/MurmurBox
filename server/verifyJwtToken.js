@@ -1,8 +1,9 @@
 const jwt = require('jsonwebtoken');
+const { SESSION_COOKIE_NAME } = require('./sessionCookie');
 
 // JWTの検証
 const verifyJwtToken = (req, res, next) => {
-  const token = req.cookies.jwt; // CookieからJWTを取得
+  const token = req.cookies[SESSION_COOKIE_NAME]; // CookieからJWTを取得
 
   if (!token) {
     // ゲストユーザーの場合はユーザー情報を設定せずに処理を続行

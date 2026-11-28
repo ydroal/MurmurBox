@@ -11,7 +11,7 @@ export const { db } = require('../firebaseAdmin');
 export const api = () => request(app);
 
 // ログイン済みユーザーの Cookie を作る
-export const authCookie = uid => [`jwt=${jwt.sign({ id: uid }, process.env.JWT_SECRET, { expiresIn: '1d' })}`];
+export const authCookie = uid => [`__session=${jwt.sign({ id: uid }, process.env.JWT_SECRET, { expiresIn: '1d' })}`];
 
 // Emulator の全データを消す
 export async function clearFirestore() {
