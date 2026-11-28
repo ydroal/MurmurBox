@@ -1,0 +1,10 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // すべての読み取りおよび書き込みを拒否(読み書きは Admin SDK を使う api 関数だけが行う)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

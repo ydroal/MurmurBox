@@ -1,0 +1,17 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /profile_images/{userId}/{fileName} {
+      // 本人だけが、5MB 未満の画像を保存できる
+      allow create, update: if request.auth != null
+                            && request.auth.uid == userId
+                            && request.resource.size < 5 * 1024 * 1024
+                            && request.resource.contentType.matches('image/.*');
+      // 本人だけが削除できる
+      allow delete: if request.auth != null && request.auth.uid == userId;
+      // ログイン済みのユーザーだけが読める
+      allow read: if request.auth != null;
+    }
+  }
+}

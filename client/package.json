@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "op run --environment=bexefldsos52vyowfgy3eob4re -- vite",
     "build": "vite build",
+    "build:prod": "op run --environment=bexefldsos52vyowfgy3eob4re -- vite build",
     "preview": "vite preview",
     "test:unit": "vitest",
     "lint": "eslint . --ext .vue,.js,.jsx,.cjs,.mjs --fix --ignore-path .gitignore",

@@ -1,4 +1,33 @@
 {
+  "hosting": {
+    "public": "client/dist",
+    "predeploy": ["npm --prefix \"$PROJECT_DIR/client\" run build:prod"],
+    "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
+    "rewrites": [
+      { "source": "/api/**", "function": { "functionId": "api", "region": "europe-west3" } },
+      { "source": "**", "destination": "/index.html" }
+    ]
+  },
+  "functions": {
+    "source": "server",
+    "runtime": "nodejs24",
+    "ignore": [
+      "node_modules",
+      ".git",
+      "config",
+      "__tests__",
+      "vitest.config.mjs",
+      "dev.js",
+      "*.log",
+      "*.local"
+    ]
+  },
+  "firestore": {
+    "rules": "firestore.rules"
+  },
+  "storage": {
+    "rules": "storage.rules"
+  },
   "emulators": {
     "firestore": { "host": "127.0.0.1", "port": 8080 },
     "ui": { "enabled": false }

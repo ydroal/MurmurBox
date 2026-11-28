@@ -8,8 +8,7 @@
   "main": "index.js",
   "scripts": {
     "test": "firebase emulators:exec --only firestore --project demo-murmurbox \"vitest run\"",
-    "start": "NODE_ENV=production node app.js",
-    "dev": "op run --environment=45t2junuunbshbz737n6aifwam -- nodemon app.js"
+    "dev": "op run --environment=45t2junuunbshbz737n6aifwam -- nodemon dev.js"
   },
   "author": "",
   "license": "ISC",
@@ -20,6 +19,7 @@
     "dotenv": "^16.4.5",
     "express": "^4.19.2",
     "firebase-admin": "^14.5.1",
+    "firebase-functions": "7.4.0",
     "jsonwebtoken": "^9.0.2"
   },
   "devDependencies": {

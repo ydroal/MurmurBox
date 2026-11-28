@@ -12,10 +12,17 @@ const Correction = require('./models/correction');
 const Dico = require('./models/dico');
 const { MAX_CONTENT_LENGTH, MAX_USERNAME_LENGTH, normalizeText, isOwnProfileImageUrl } = require('./validators');
 const clientIp = require('./clientIp');
+const { SESSION_COOKIE_NAME } = require('./sessionCookie');
 const { consumeGuestQuota } = require('./guestQuota');
 
-const authKey = process.env.DEEPL_API_KEY;
-const translator = new deepl.Translator(authKey);
+// DeepL のクライアントは、最初に使うときに作る(Cloud Functions ではデプロイ時の読み込みにシークレットが無い)
+let translator;
+function getTranslator() {
+  if (!translator) {
+    translator = new deepl.Translator(process.env.DEEPL_API_KEY);
+  }
+  return translator;
+}
 
 // `/api`のトップレベルエンドポイント
 router.get('/', (req, res) => {
@@ -86,7 +93,7 @@ router.post('/auth/google/validate', async (req, res) => {
     const jwtToken = generateJwtToken(userId);
 
     // HttpOnly CookieにJWTを設定
-    res.cookie('jwt', jwtToken, {
+    res.cookie(SESSION_COOKIE_NAME, jwtToken, {
       ...JWT_COOKIE_OPTIONS,
       maxAge: 24 * 60 * 60 * 1000, // 1日（ミリ秒単位）
     });
@@ -105,7 +112,7 @@ router.post('/auth/google/validate', async (req, res) => {
 
 // ログアウト(JWT Cookie を削除する)
 router.post('/auth/logout', (req, res) => {
-  res.clearCookie('jwt', JWT_COOKIE_OPTIONS);
+  res.clearCookie(SESSION_COOKIE_NAME, JWT_COOKIE_OPTIONS);
   res.status(200).json({ message: 'Logged out' });
 });
 
@@ -211,7 +218,7 @@ router.post('/post', verifyJwtToken, async (req, res) => {
     }
 
     // テキストを翻訳する
-    const result = await translator.translateText(jpText, 'ja', 'fr', { split_sentences: 'nonewlines' });
+    const result = await getTranslator().translateText(jpText, 'ja', 'fr', { split_sentences: 'nonewlines' });
     const aiText = result.text;
 
     // ユーザーがログインしていない場合はDB登録をスキップ

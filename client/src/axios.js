@@ -1,10 +1,11 @@
 import axios from 'axios';
+import { API_BASE_URL } from '@/config';
 
 // const axiosInstance = axios.create();
 
 // ベースURLの設定
 const axiosInstance = axios.create({
-  baseURL: import.meta.env.VITE_APP_API_ENDPOINT,
+  baseURL: API_BASE_URL,
   withCredentials: true // HttpOnly Cookieをリクエストに自動で含める
 });
 

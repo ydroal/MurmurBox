@@ -3,6 +3,7 @@ import { auth } from '@/firebase';
 import { GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
 import { useLoginModalStore } from '@/stores/loginModal';
 import axios from 'axios';
+import { API_BASE_URL } from '@/config';
 import { useUserStore } from '@/stores/user';
 import { usePostsStore } from '@/stores/posts';
 
@@ -30,7 +31,7 @@ const handleGoogleLogin = async () => {
 
       // まだJWTトークンがないので、axiosを直接使用
       const res = await axios.post(
-        `${import.meta.env.VITE_APP_API_ENDPOINT}/auth/google/validate`,
+        `${API_BASE_URL}/auth/google/validate`,
         {
           token: googleIdToken
         },
