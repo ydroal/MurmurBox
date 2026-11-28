@@ -33,7 +33,16 @@ if (process.env.NODE_ENV === 'production') {
   app.use(express.static(path.join(__dirname, '../client/dist')));
 }
 
+const { killswitch } = require('./killswitch');
 const routes = require('./routes'); // `routes.js`ファイルで定義されたルート群
+
+// /api のレスポンスは CDN(Firebase Hosting)にキャッシュさせない
+app.use('/api', (req, res, next) => {
+  res.set('Cache-Control', 'private, no-store');
+  next();
+});
+// 異常時に API を止める遮断スイッチ(Firestore の config/killswitch)
+app.use('/api', killswitch);
 app.use('/api', routes); // APIエンドポイントのベースパスを指定
 
   // ワイルドカードルートを APIルートの後に配置
