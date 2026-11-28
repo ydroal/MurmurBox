@@ -1,7 +1,5 @@
 const jwt = require('jsonwebtoken');
 
-const secretKey = process.env.JWT_SECRET;
-
 // JWTの検証
 const verifyJwtToken = (req, res, next) => {
   const token = req.cookies.jwt; // CookieからJWTを取得
@@ -11,7 +9,8 @@ const verifyJwtToken = (req, res, next) => {
     return next();
     // return res.status(403).send({ message: 'No token provided!' });
   }
-  jwt.verify(token, secretKey, (err, user) => { // secretKeyは実際のJWT秘密鍵
+  // シークレットはリクエスト時に読む(読み込み時には Cloud Functions のシークレットが無い)
+  jwt.verify(token, process.env.JWT_SECRET, (err, user) => { // secretKeyは実際のJWT秘密鍵
     if (err) {
       return res.status(401).send({ message: 'Failed to authenticate token.' });
     }

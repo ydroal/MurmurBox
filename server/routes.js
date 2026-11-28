@@ -14,8 +14,14 @@ const { MAX_CONTENT_LENGTH, MAX_USERNAME_LENGTH, normalizeText, isOwnProfileImag
 const clientIp = require('./clientIp');
 const { consumeGuestQuota } = require('./guestQuota');
 
-const authKey = process.env.DEEPL_API_KEY;
-const translator = new deepl.Translator(authKey);
+// DeepL のクライアントは、最初に使うときに作る(Cloud Functions ではデプロイ時の読み込みにシークレットが無い)
+let translator;
+function getTranslator() {
+  if (!translator) {
+    translator = new deepl.Translator(process.env.DEEPL_API_KEY);
+  }
+  return translator;
+}
 
 // `/api`のトップレベルエンドポイント
 router.get('/', (req, res) => {
@@ -211,7 +217,7 @@ router.post('/post', verifyJwtToken, async (req, res) => {
     }
 
     // テキストを翻訳する
-    const result = await translator.translateText(jpText, 'ja', 'fr', { split_sentences: 'nonewlines' });
+    const result = await getTranslator().translateText(jpText, 'ja', 'fr', { split_sentences: 'nonewlines' });
     const aiText = result.text;
 
     // ユーザーがログインしていない場合はDB登録をスキップ
