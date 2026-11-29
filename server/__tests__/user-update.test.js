@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { api, db, authCookie, clearFirestore, seedUser } from './helpers.js';
 
-const BUCKET = process.env.FIREBASE_STORAGE_BUCKET;
+const BUCKET = process.env.STORAGE_BUCKET;
 const own = (uid, file = 'a.jpg?alt=media&token=t') =>
   `https://firebasestorage.googleapis.com/v0/b/${BUCKET}/o/profile_images%2F${uid}%2F${file}`;
 
