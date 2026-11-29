@@ -147,7 +147,7 @@ router.put('/user/update', verifyJwtToken, async (req, res) => {
         return res.status(400).send({ message: `username must be 1-${MAX_USERNAME_LENGTH} characters` });
       }
     }
-    if (profileImageUrl !== undefined && !isOwnProfileImageUrl(profileImageUrl, userId, process.env.FIREBASE_STORAGE_BUCKET)) {
+    if (profileImageUrl !== undefined && !isOwnProfileImageUrl(profileImageUrl, userId, process.env.STORAGE_BUCKET)) {
       return res.status(400).send({ message: 'profileImageUrl must be an image uploaded to your own profile folder' });
     }
 
