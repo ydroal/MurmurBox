@@ -8,6 +8,12 @@ const JWT_SECRET = defineSecret('JWT_SECRET');
 
 const app = require('./app');
 
+// Hosting 経由の接続は、X-Forwarded-For が「利用者の IP, Google フロントエンドの IP」で、
+// 接続元(socket)は Cloud Run 内部のプロキシ(169.254.x.x)。後ろから 2 つを信頼すると req.ip が利用者の IP になる
+// (2026-12-02 に Hosting 経由で実測。偽装した X-Forwarded-For は先頭に残らなかった)。
+// テストの偽装確認を壊さないよう、app.js ではなくここで設定する
+app.set('trust proxy', 2);
+
 exports.api = onRequest(
   {
     region: 'europe-west3', // Firestore と同じリージョン
