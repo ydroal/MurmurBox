@@ -21,3 +21,6 @@ server/config/*
 CLAUDE.md
 tasks/
 docs/
+
+# Firebase CLI cache
+.firebase/
