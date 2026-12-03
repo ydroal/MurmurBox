@@ -1,17 +1,33 @@
 <script setup>
+import { computed } from 'vue';
+
 // 主ボタン(Post / Add / Update / Edit / Cancel)。位置の指定(absolute など)は呼び出し側が class で渡す。
 // surface: ボタンを置く面。'paper'(紙・白の上)か 'dark'(dark の面の上)。
 // size: 'md'(標準)か 'sm'(Diary の設定の Update)。
-defineProps({
+const props = defineProps({
   surface: { type: String, default: 'paper', validator: v => ['paper', 'dark'].includes(v) },
   size: { type: String, default: 'md', validator: v => ['md', 'sm'].includes(v) }
 });
+
+// 枠線のボタン。通常は枠と文字だけ、hover(マウスが使える端末のみ)・押下・キーボード選択・無効の扱いは仕様の表のとおり。
+// 高さ: スマホ 48px、タブレット 44px、PC は従来の大きさ(md: 40px、sm: 30px)。幅は呼び出し側が必要に応じて上書きする。
+const SIZE = {
+  md: 'w-16 h-12 md:h-11 lg:h-10',
+  sm: 'text-sm w-16 h-11 lg:h-[30px]'
+};
+const SURFACE = {
+  paper:
+    'border-dark text-dark enabled:hover:bg-dark enabled:hover:text-ivory enabled:active:bg-dark enabled:active:text-ivory focus-visible:bg-dark focus-visible:text-ivory',
+  dark: 'border-ivory text-ivory enabled:hover:bg-ivory enabled:hover:text-dark enabled:active:bg-ivory enabled:active:text-dark focus-visible:bg-ivory focus-visible:text-dark focus-visible:outline-ivory'
+};
+const sizeClasses = computed(() => SIZE[props.size]);
+const surfaceClasses = computed(() => SURFACE[props.surface]);
 </script>
 
 <template>
   <button
-    class="bg-orange text-ivory font-en rounded-xl hover:bg-orange-700"
-    :class="size === 'sm' ? 'text-sm w-16 h-[30px]' : 'w-16 h-10'"
+    class="font-en rounded-xl border bg-transparent transition-colors duration-150 disabled:opacity-40 disabled:cursor-not-allowed"
+    :class="[sizeClasses, surfaceClasses]"
     :data-surface="surface"
   >
     <slot />
