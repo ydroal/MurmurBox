@@ -37,4 +37,21 @@ describe('timeSince', () => {
     const date = at(400 * 86400 * 1000);
     expect(timeSince(date)).toBe(date.toLocaleDateString());
   });
+
+  it('pins the boundaries: a unit only rolls over once it is strictly exceeded', () => {
+    expect(timeSince(at(0))).toBe('0 seconds ago');
+    expect(timeSince(at(60 * 1000))).toBe('60 seconds ago');
+    expect(timeSince(at(61 * 1000))).toBe('1m');
+    expect(timeSince(at(3600 * 1000))).toBe('60m');
+    expect(timeSince(at(3601 * 1000))).toBe('1h');
+    expect(timeSince(at(86400 * 1000))).toBe('24h');
+    expect(timeSince(at(86401 * 1000))).toBe('1d');
+  });
+});
+
+describe('formatDate with strings', () => {
+  it('accepts an ISO string and pads midnight and 23:59', () => {
+    expect(formatDate(new Date(2024, 11, 31, 23, 59).toISOString())).toBe('2024/12/31 23:59');
+    expect(formatDate(new Date(2025, 0, 1, 0, 0).toISOString())).toBe('2025/01/01 00:00');
+  });
 });

@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils';
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { createRouter, createWebHistory } from 'vue-router';
 import { createPinia, setActivePinia } from 'pinia';
 import { usePostsStore } from '@/stores/posts';
@@ -76,5 +76,23 @@ describe('FooterTab.vue Tests', () => {
     await wrapper.vm.$nextTick();
     expect(wrapper.find('footer').classes()).not.toContain('max-md:hidden');
     button.remove();
+  });
+
+  it('should also hide the nav for an input element', async () => {
+    const input = document.createElement('input');
+    document.body.appendChild(input);
+    input.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+    await wrapper.vm.$nextTick();
+    expect(wrapper.find('footer').classes()).toContain('max-md:hidden');
+    input.remove();
+  });
+
+  it('should stop listening for focus events after unmount', () => {
+    const remove = vi.spyOn(document, 'removeEventListener');
+    wrapper.unmount();
+    const events = remove.mock.calls.map(call => call[0]);
+    expect(events).toContain('focusin');
+    expect(events).toContain('focusout');
+    remove.mockRestore();
   });
 });

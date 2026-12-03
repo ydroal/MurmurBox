@@ -42,9 +42,11 @@ describe('PrimaryButton', () => {
     expect(sm).toContain('lg:h-[30px]');
   });
 
-  it('does not emit click when disabled', async () => {
-    const wrapper = mount(PrimaryButton, { attrs: { disabled: true } });
+  it('does not call the click handler when disabled', async () => {
+    const onClick = vi.fn();
+    const wrapper = mount(PrimaryButton, { attrs: { disabled: true, onClick } });
+    expect(wrapper.find('button').attributes('disabled')).toBeDefined();
     await wrapper.find('button').trigger('click');
-    expect(wrapper.emitted('click')).toBeUndefined();
+    expect(onClick).not.toHaveBeenCalled();
   });
 });
