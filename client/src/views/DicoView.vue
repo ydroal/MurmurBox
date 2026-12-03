@@ -3,6 +3,7 @@ import { ref } from 'vue';
 import axiosInstance from '@/axios';
 import Snackbar from '@/components/Snackbar.vue';
 import BilingualCard from '@/components/BilingualCard.vue';
+import PrimaryButton from '@/components/PrimaryButton.vue';
 
 const jpWord = ref('');
 const frWord = ref('');
@@ -58,12 +59,7 @@ const addDico = async () => {
       </BilingualCard>
 
       <div class="w-full relative">
-        <button
-          @click="addDico"
-          class="absolute left-1/2 top-0 transform -translate-x-1/2 bg-orange text-ivory font-en w-16 h-10 rounded-xl hover:bg-orange-700"
-        >
-          Add
-        </button>
+        <PrimaryButton @click="addDico" class="absolute left-1/2 top-0 transform -translate-x-1/2">Add</PrimaryButton>
         <Snackbar :isVisible="snackbarVisible" :message="snackbarMessage" />
         <div class="flex justify-end mt-3">
           <router-link to="/my-dico">

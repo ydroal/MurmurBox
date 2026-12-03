@@ -6,6 +6,7 @@ import axiosInstance from '@/axios';
 import { useLoginModalStore } from '@/stores/loginModal';
 import LoginModal from '@/components/LoginModal.vue';
 import { useUserStore } from '@/stores/user';
+import PrimaryButton from '@/components/PrimaryButton.vue';
 
 const userStore = useUserStore();
 const isUserLoggedIn = computed(() => userStore.isLoggedIn);
@@ -126,12 +127,7 @@ const handleMouseLeave = () => {
     </div>
     <!-- 日記入力欄下のチェックボタン -->
     <div class="w-full relative" v-if="!isPosted">
-      <button
-        @click="postDiary"
-        class="absolute left-1/2 top-0 transform -translate-x-1/2 bg-orange text-ivory font-en w-16 h-10 rounded-xl hover:bg-orange-700"
-      >
-        Post
-      </button>
+      <PrimaryButton @click="postDiary" class="absolute left-1/2 top-0 transform -translate-x-1/2">Post</PrimaryButton>
       <div class="flex justify-end mt-3 mr-0.5 space-x-6">
         <div class="flex flex-col -mt-[0.2rem]">
           <p class="font-jp text-dark text-sm font-semibold mb-0.5">公開範囲</p>

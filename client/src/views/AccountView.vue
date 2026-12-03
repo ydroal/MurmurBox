@@ -4,6 +4,7 @@ import { ref, onMounted, watch } from 'vue';
 import { useUserStore } from '@/stores/user';
 import UserIcon from '@/assets/icons/icon_user.png';
 import { getStorage, ref as storageRef, uploadBytes, getDownloadURL } from 'firebase/storage';
+import PrimaryButton from '@/components/PrimaryButton.vue';
 
 const userStore = useUserStore();
 const fileInput = ref(null);
@@ -139,29 +140,9 @@ watch(editMode, newValue => {
         />
       </div>
       <div class="flex justify-end space-x-4 w-2/3 mt-3">
-        <button
-          @click="edit"
-          class="bg-orange text-ivory font-en w-16 h-10 rounded-xl hover:bg-orange-700"
-          v-if="!editMode"
-          data-testid="edit-button"
-        >
-          Edit
-        </button>
-        <button
-          @click="update"
-          class="bg-orange text-ivory font-en w-16 h-10 rounded-xl hover:bg-orange-700"
-          v-if="editMode"
-          data-testid="update-button"
-        >
-          Update
-        </button>
-        <button
-          @click="cancelEdit"
-          class="bg-orange text-ivory font-en w-16 h-10 rounded-xl hover:bg-orange-700"
-          v-if="editMode"
-        >
-          Cancel
-        </button>
+        <PrimaryButton @click="edit" v-if="!editMode" data-testid="edit-button" surface="dark">Edit</PrimaryButton>
+        <PrimaryButton @click="update" v-if="editMode" data-testid="update-button" surface="dark">Update</PrimaryButton>
+        <PrimaryButton @click="cancelEdit" v-if="editMode" surface="dark">Cancel</PrimaryButton>
       </div>
     </div>
   </div>

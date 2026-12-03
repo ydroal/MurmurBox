@@ -8,6 +8,7 @@ import axiosInstance from '@/axios';
 import UserIcon from '@/assets/icons/icon_user.png';
 import { formatDateUtc as formatDate, timeSince } from '@/utils/date';
 import BilingualCard from '@/components/BilingualCard.vue';
+import PrimaryButton from '@/components/PrimaryButton.vue';
 
 const userStore = useUserStore();
 const postsStore = usePostsStore();
@@ -586,12 +587,12 @@ const showPreviousDiary = () => {
                 </label>
               </fieldset>
             </div>
-            <button
+            <PrimaryButton
               @click="updatePrivacyLevel"
-              class="bg-orange text-ivory font-en text-sm w-16 h-[30px] rounded-xl hover:bg-orange-700"
+              size="sm"
             >
               Update
-            </button>
+            </PrimaryButton>
           </div>
           <!-- 添削リクエスト変更 -->
           <div class="flex justify-start w-[40%] mb-5">
@@ -604,12 +605,12 @@ const showPreviousDiary = () => {
                 </label>
               </fieldset>
             </div>
-            <button
+            <PrimaryButton
               @click="updateCorrectionRequest"
-              class="bg-orange text-ivory font-en text-sm w-16 h-[30px] rounded-xl hover:bg-orange-700"
+              size="sm"
             >
               Update
-            </button>
+            </PrimaryButton>
           </div>
         </div>
         <!-- 前の日記、次の日記 -->
