@@ -52,4 +52,29 @@ describe('FooterTab.vue Tests', () => {
     const dicoLink = wrapper.find('a[href="/dico"]');
     expect(dicoLink.classes()).toContain('active');
   });
+
+  it('should hide the nav on small screens while a text field has focus', async () => {
+    const footer = wrapper.find('footer');
+    const textarea = document.createElement('textarea');
+    document.body.appendChild(textarea);
+
+    textarea.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+    await wrapper.vm.$nextTick();
+    expect(footer.classes()).toContain('max-md:hidden');
+
+    textarea.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+    await wrapper.vm.$nextTick();
+    expect(footer.classes()).not.toContain('max-md:hidden');
+
+    textarea.remove();
+  });
+
+  it('should not hide the nav when a non-text element has focus', async () => {
+    const button = document.createElement('button');
+    document.body.appendChild(button);
+    button.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+    await wrapper.vm.$nextTick();
+    expect(wrapper.find('footer').classes()).not.toContain('max-md:hidden');
+    button.remove();
+  });
 });
