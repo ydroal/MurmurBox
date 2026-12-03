@@ -246,6 +246,11 @@ onUnmounted(() => {
   color: var(--custom-ivory);
 }
 
+/* dark の面の上なので、フォーカスの枠は ivory にする */
+.tab:focus-visible {
+  outline-color: var(--custom-ivory);
+}
+
 .tab:last-child {
   margin-right: 0; /* 最後のタブの右マージンを取り除く */
 }
