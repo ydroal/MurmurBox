@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { createRequire } from 'node:module';
 import { api, db, authCookie, clearFirestore, seedUser } from './helpers.js';
 
@@ -42,6 +42,36 @@ describe('killswitch', () => {
     await db.collection('config').doc('killswitch').set({ enabled: false });
     expect(await isKillswitchOn(t0 + 5_000)).toBe(true); // キャッシュ中
     expect(await isKillswitchOn(t0 + 11_000)).toBe(false); // 期限切れで再読込
+  });
+});
+
+describe('SKIP_KILLSWITCH (local development only)', () => {
+  const original = { NODE_ENV: process.env.NODE_ENV, SKIP_KILLSWITCH: process.env.SKIP_KILLSWITCH };
+
+  afterEach(() => {
+    for (const [key, value] of Object.entries(original)) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+  });
+
+  it('skips the killswitch when SKIP_KILLSWITCH=1 outside production', async () => {
+    await db.collection('config').doc('killswitch').set({ enabled: true });
+    process.env.SKIP_KILLSWITCH = '1';
+    expect((await api().get('/api/')).status).toBe(200);
+  });
+
+  it('ignores SKIP_KILLSWITCH in production', async () => {
+    await db.collection('config').doc('killswitch').set({ enabled: true });
+    process.env.SKIP_KILLSWITCH = '1';
+    process.env.NODE_ENV = 'production';
+    expect((await api().get('/api/')).status).toBe(503);
+  });
+
+  it('only skips on the exact value 1', async () => {
+    await db.collection('config').doc('killswitch').set({ enabled: true });
+    process.env.SKIP_KILLSWITCH = 'true';
+    expect((await api().get('/api/')).status).toBe(503);
   });
 });
 

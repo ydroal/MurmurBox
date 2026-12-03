@@ -18,7 +18,14 @@ async function isKillswitchOn(now = Date.now()) {
   return cache.enabled;
 }
 
+// ローカル開発用: SKIP_KILLSWITCH=1 のときは遮断スイッチを通さない。
+// 本番(NODE_ENV=production)では、この変数が設定されていても無効にする
+function isSkipped() {
+  return process.env.NODE_ENV !== 'production' && process.env.SKIP_KILLSWITCH === '1';
+}
+
 function killswitch(req, res, next) {
+  if (isSkipped()) return next();
   isKillswitchOn()
     .then(on => (on ? res.status(503).json({ message: 'Service temporarily unavailable' }) : next()))
     .catch(next);
