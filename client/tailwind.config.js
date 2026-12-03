@@ -1,5 +1,9 @@
 /** @type {import('tailwindcss').Config} */
 export default {
+  // hover は、マウスなどホバーできる端末だけに効かせる(iPhone でタップ後に hover が残らないように)
+  future: {
+    hoverOnlyWhenSupported: true
+  },
   content: ['./index.html', './src/**/*.{vue,js,ts,jsx,tsx}'],
   theme: {
     extend: {

@@ -5,11 +5,37 @@
 @tailwind utilities;
 
 
+/* 画面幅ごとのページ余白。PC(1024px 以上)は従来どおり 2rem。
+   スマホ・タブレットは、各ページの左右の余白(px-4 など)と合わせて 16px / 32px にする。
+   固定のフッターナビ(約 100px)に本文が隠れないよう、1024px 未満は下に余白を取る */
 #app {
   max-width: 1280px;
   margin: 0 auto;
-  padding: 2rem;
+  padding: 2rem 0 calc(6.5rem + env(safe-area-inset-bottom));
   font-weight: normal;
+}
+
+@media (min-width: 768px) {
+  #app {
+    padding-inline: 1rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  #app {
+    padding: 2rem;
+  }
+}
+
+/* キーボード操作のときだけフォーカスの枠を出す(マウスやタップでは出さない)。
+   dark の面の上では、コンポーネント側で focus-visible:outline-ivory を指定する */
+:focus-visible {
+  outline: 2px solid var(--custom-dark);
+  outline-offset: 2px;
+}
+
+:focus:not(:focus-visible) {
+  outline: none;
 }
 
 /* a {
