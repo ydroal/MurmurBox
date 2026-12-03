@@ -6,6 +6,7 @@ import { useRouter } from 'vue-router';
 import { useLoginModalStore } from '@/stores/loginModal';
 import axiosInstance from '@/axios';
 import UserIcon from '@/assets/icons/icon_user.png';
+import { formatDateUtc as formatDate, timeSince } from '@/utils/date';
 
 const userStore = useUserStore();
 const postsStore = usePostsStore();
@@ -54,52 +55,6 @@ watch(
   },
   { immediate: true }
 );
-
-const formatDate = dateStr => {
-  const date = new Date(dateStr);
-
-  // 各部分のゼロ埋め
-  // const year = date.getFullYear();
-  // const month = String(date.getMonth() + 1).padStart(2, '0');
-  // const day = String(date.getDate()).padStart(2, '0');
-  // const hours = String(date.getHours()).padStart(2, '0');
-  // const minutes = String(date.getMinutes()).padStart(2, '0');
-
-  const year = date.getUTCFullYear();
-  const month = String(date.getUTCMonth() + 1).padStart(2, '0');
-  const day = String(date.getUTCDate()).padStart(2, '0');
-  const hours = String(date.getUTCHours()).padStart(2, '0');
-  const minutes = String(date.getUTCMinutes()).padStart(2, '0');
-
-  // カスタムフォーマットの組み立て
-  return `${year}/${month}/${day} ${hours}:${minutes}`;
-};
-
-const timeSince = date => {
-  const seconds = Math.floor((new Date() - date) / 1000);
-  let interval = seconds / 31536000;
-
-  if (interval > 1) {
-    return date.toLocaleDateString();
-  }
-  interval = seconds / 2592000;
-  if (interval > 1) {
-    return Math.floor(interval) + ' months ago';
-  }
-  interval = seconds / 86400;
-  if (interval > 1) {
-    return Math.floor(interval) + 'd';
-  }
-  interval = seconds / 3600;
-  if (interval > 1) {
-    return Math.floor(interval) + 'h';
-  }
-  interval = seconds / 60;
-  if (interval > 1) {
-    return Math.floor(interval) + 'm';
-  }
-  return Math.floor(seconds) + ' seconds ago';
-};
 
 const deleteDiary = async postId => {
   try {
