@@ -33,45 +33,74 @@ onMounted(() => {
 </template>
 
 <style scoped>
+/* スマホ: 1 行のピル(例: 11.13 / ven)。タブレット以上(768px〜): 従来の四角い DateBox */
 .date-box {
   position: relative;
-  width: 66px;
-  height: 86px;
-  border: 1px solid var(--custom-dark);
-  border-radius: 14px;
   display: flex;
-  flex-direction: column;
-  justify-content: center;
   align-items: center;
-  text-align: center;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--custom-dark);
+  border-radius: 10px;
   font-family: Arial, sans-serif;
   color: var(--custom-dark);
-  padding-top: 0.375rem;
 }
 .date-box-top {
-  position: relative;
-  width: 100%;
-  font-size: 15px;
-  border-bottom: 1px solid var(--custom-dark);
-  height: 30%;
+  display: none;
 }
 
 .date-box-bottom {
-  flex: 1;
   display: flex;
-  flex-direction: column;
-  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px;
 }
 
 .date-box-bottom strong {
-  flex: 0 1 auto;
-  font-size: 21px;
+  font-size: 15px;
   font-weight: bold;
 }
 
 .date-box-bottom span {
-  margin-top: -12px;
-  flex: 0 1 auto;
-  font-size: 18px;
+  font-size: 14px;
+}
+
+@media (min-width: 768px) {
+  .date-box {
+    width: 66px;
+    height: 86px;
+    border-radius: 14px;
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+    padding: 0;
+    padding-top: 0.375rem;
+  }
+  .date-box-top {
+    display: block;
+    position: relative;
+    width: 100%;
+    font-size: 15px;
+    border-bottom: 1px solid var(--custom-dark);
+    height: 30%;
+  }
+
+  .date-box-bottom {
+    flex: 1;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: space-between;
+    gap: 0;
+  }
+
+  .date-box-bottom strong {
+    flex: 0 1 auto;
+    font-size: 21px;
+  }
+
+  .date-box-bottom span {
+    margin-top: -12px;
+    flex: 0 1 auto;
+    font-size: 18px;
+  }
 }
 </style>

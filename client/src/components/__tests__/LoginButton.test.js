@@ -39,6 +39,14 @@ describe('LoginButton.vue Tests', () => {
     expect(button.text()).toBe('Log in');
   });
 
+  it('should label the button for assistive technology', async () => {
+    const button = wrapper.find('button');
+    expect(button.attributes('aria-label')).toBe('ログイン');
+    userStore.$patch({ user: { id: 1, name: 'Test User' } });
+    await flushPromises();
+    expect(button.attributes('aria-label')).toBe('ログアウト');
+  });
+
   it('should open login modal when user is not logged in and button is clicked', async () => {
     const button = wrapper.find('button');
     await button.trigger('click');
