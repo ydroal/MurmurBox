@@ -20,7 +20,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="pt-24 px-5">
+  <div class="pt-14 md:pt-[104px] lg:pt-24 px-0 md:px-4 lg:px-5">
     <h2 class="font-jp text-dark text-base font-light text-center mb-1">添削リクエスト一覧</h2>
     <p class="font-jp text-dark text-xs text-center mb-12">添削してあげることで勉強になるよ</p>
 

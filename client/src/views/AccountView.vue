@@ -90,7 +90,7 @@ watch(editMode, newValue => {
 </script>
 
 <template>
-  <div class="pt-36 px-5 flex justify-center">
+  <div class="pt-[88px] md:pt-36 px-0 md:px-4 lg:px-5 flex justify-center">
     <div
       class="bg-dark rounded-1 w-[600px] h-[400px] rounded-3xl relative flex flex-col items-center justify-center mt-4"
     >

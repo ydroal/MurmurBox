@@ -6,12 +6,12 @@
 
 
 /* 画面幅ごとのページ余白。PC(1024px 以上)は従来どおり 2rem。
-   スマホ・タブレットは、各ページの左右の余白(px-4 など)と合わせて 16px / 32px にする。
+   スマホは左右 12px(フッターのナビの左右の余白と同じ)、タブレットは各ページの md:px-4 と合わせて 32px。
    固定のフッターナビ(約 100px)に本文が隠れないよう、1024px 未満は下に余白を取る */
 #app {
   max-width: 1280px;
   margin: 0 auto;
-  padding: 2rem 0 calc(6.5rem + env(safe-area-inset-bottom));
+  padding: 2rem 0.75rem calc(6.5rem + env(safe-area-inset-bottom));
   font-weight: normal;
 }
 
