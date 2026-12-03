@@ -22,6 +22,14 @@ jobs:
     - name: Install dependencies for server
       working-directory: ./server
       run: npm ci
+    - name: Set up Java (Firestore Emulator)
+      uses: actions/setup-java@v6
+      with:
+        distribution: temurin
+        java-version: 21
+    - name: Run server tests
+      working-directory: ./server
+      run: npm test
     - name: Run tests
       working-directory: ./client
       env:
