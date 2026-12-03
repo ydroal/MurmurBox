@@ -7,6 +7,7 @@ import axiosInstance from '@/axios';
 import PopupForm from '@/components/PopupForm.vue';
 import UserIcon from '@/assets/icons/icon_user.png';
 import { formatDate, timeSince } from '@/utils/date';
+import BilingualCard from '@/components/BilingualCard.vue';
 
 const userStore = useUserStore();
 const postsStore = usePostsStore();
@@ -161,38 +162,16 @@ const closePopup = () => {
         <span class="text-dark text-sm font-en ml-auto pr-2">{{ formatDate(post.createdAt) }}</span>
       </div>
 
-      <div class="w-full">
-        <div class="flex gap-0">
-          <!-- 日本語部分 -->
-          <div class="relative w-full">
-            <div class="absolute top-3 left-3 flex justify-center items-center w-9 h-9 bg-ivory rounded-full">
-              <span class="text-sm font-fr">JP</span>
-            </div>
-            <div
-              class="read-more border-r border-ivory50 flex-1 container mx-auto p-3 pt-14 rounded-l-3xl h-72 leading-6 font-jp bg-dark text-ivory text-sm"
-              data-testid="jp_post"
-            >
-              <div id="scrollbar">
-                {{ post.jpText }}
-              </div>
-            </div>
-          </div>
-          <!-- フランス語部分 -->
-          <div class="relative w-full">
-            <div class="absolute top-3 left-3 flex justify-center items-center w-9 h-9 bg-ivory rounded-full">
-              <span class="text-sm font-fr">FR</span>
-            </div>
-            <div
-              class="border-r border-ivory50 flex-1 container mx-auto p-3 pt-14 rounded-r-3xl h-72 leading-6 font-jp bg-dark text-ivory text-sm"
-              data-testid="fr_post"
-            >
-              <div id="scrollbar">
-                {{ post.frText }}
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+      <BilingualCard
+        left-label="JP"
+        right-label="FR"
+        :left-text="post.jpText"
+        :right-text="post.frText"
+        left-test-id="jp_post"
+        right-test-id="fr_post"
+        inner
+  scrollable
+      />
       <!-- 添削リクエスト -->
       <div class="flex justify-end items-center mt-3 mr-0.5">
         <div
@@ -338,27 +317,4 @@ const closePopup = () => {
   border-radius: 3px;
 }
 
-/* .read-more {
-  position: relative;
-} */
-
-/* スクロールバーの設定を適用 */
-.read-more > div {
-  max-height: 220px;
-  overflow: auto; /* スクロールバーを表示 */
-}
-
-.container {
-  max-height: calc(100vh - (100px));
-  /* height: calc(100vh - (100px)); */
-  overflow-y: auto;
-  /*スクロールバー非表示（IE・Edge）*/
-  -ms-overflow-style: none;
-  /*スクロールバー非表示（Firefox）*/
-  scrollbar-width: none;
-}
-/*スクロールバー非表示（Chrome・Safari）*/
-.container::-webkit-scrollbar {
-  display: none;
-}
 </style>

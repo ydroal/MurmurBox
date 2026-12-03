@@ -7,6 +7,7 @@ import { useLoginModalStore } from '@/stores/loginModal';
 import axiosInstance from '@/axios';
 import UserIcon from '@/assets/icons/icon_user.png';
 import { formatDateUtc as formatDate, timeSince } from '@/utils/date';
+import BilingualCard from '@/components/BilingualCard.vue';
 
 const userStore = useUserStore();
 const postsStore = usePostsStore();
@@ -476,36 +477,13 @@ const showPreviousDiary = () => {
         <div class="flex items-center">
           <span class="text-dark text-sm font-en ml-auto mb-2 pr-2">{{ formatDate(selectedDiary.createdAt) }}</span>
         </div>
-        <div class="w-full">
-          <div class="flex gap-0">
-            <!-- 日本語部分 -->
-            <div class="relative w-full">
-              <div class="absolute top-3 left-3 flex justify-center items-center w-9 h-9 bg-ivory rounded-full">
-                <span class="text-sm font-fr">{{ selectedLanguage === 'jp' ? 'JP' : 'AI' }}</span>
-              </div>
-              <div
-                class="read-more border-r border-ivory50 flex-1 container mx-auto p-3 pt-14 rounded-l-3xl h-72 leading-6 font-jp bg-dark text-ivory text-sm"
-              >
-                <div id="scrollbar">
-                  {{ selectedLanguage === 'jp' ? selectedDiary.jpText : selectedDiary.aiText }}
-                </div>
-              </div>
-            </div>
-            <!-- フランス語部分 -->
-            <div class="relative w-full">
-              <div class="absolute top-3 left-3 flex justify-center items-center w-9 h-9 bg-ivory rounded-full">
-                <span class="text-sm font-fr">FR</span>
-              </div>
-              <div
-                class="border-r border-ivory50 flex-1 container mx-auto p-3 pt-14 rounded-r-3xl h-72 leading-6 font-jp bg-dark text-ivory text-sm"
-              >
-                <div id="scrollbar">
-                  {{ selectedDiary.frText }}
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+        <BilingualCard
+          :left-label="selectedLanguage === 'jp' ? 'JP' : 'AI'"
+          right-label="FR"
+          :left-text="selectedLanguage === 'jp' ? selectedDiary.jpText : selectedDiary.aiText"
+          :right-text="selectedDiary.frText"
+          inner
+        />
         <!-- コメント＆添削 -->
         <div v-if="!selectedDiary.privacyLevel" class="flex justify-end items-center mt-3 mr-2">
           <span
