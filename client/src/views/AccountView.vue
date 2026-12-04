@@ -92,7 +92,7 @@ watch(editMode, newValue => {
 <template>
   <div class="pt-[88px] md:pt-36 px-0 md:px-4 lg:px-5 flex justify-center">
     <div
-      class="bg-dark rounded-1 w-[600px] h-[400px] rounded-3xl relative flex flex-col items-center justify-center mt-4"
+      class="bg-dark rounded-1 w-full md:w-[600px] h-auto md:h-[400px] pt-[72px] pb-6 md:pt-0 md:pb-0 rounded-3xl relative flex flex-col items-center justify-center mt-4"
     >
       <div class="bg-white rounded-full w-28 h-28 absolute -top-14 truncate">
         <input
@@ -113,7 +113,7 @@ watch(editMode, newValue => {
         </label>
       </div>
 
-      <h2 class="self-start mt-3 ml-6 mb-1 text-lg font-semibold font-en text-ivory">My account</h2>
+      <h2 class="self-start mt-2 ml-6 mb-1 text-lg font-semibold font-en text-ivory">My account</h2>
       <hr class="w-full border-[0.5px] border-ivory border-solid" />
       <div class="text-ivory mt-10 w-2/3">
         <p class="text-ms font-semibold text-ivory ml-1">User name</p>
