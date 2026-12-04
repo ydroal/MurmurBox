@@ -7,6 +7,7 @@ import { useLoginModalStore } from '@/stores/loginModal';
 import LoginModal from '@/components/LoginModal.vue';
 import { useUserStore } from '@/stores/user';
 import PrimaryButton from '@/components/PrimaryButton.vue';
+import BilingualCard from '@/components/BilingualCard.vue';
 
 const userStore = useUserStore();
 const isUserLoggedIn = computed(() => userStore.isLoggedIn);
@@ -70,61 +71,34 @@ const handleMouseLeave = () => {
     <p class="font-jp text-dark text-xs text-center mb-12" v-if="isPosted">
       気になるフレーズや単語は辞書登録できるよ。
     </p>
-    <div class="w-full">
-      <div class="flex gap-0">
-        <!-- 日本語入力部分 -->
-        <div class="relative w-full" v-if="!isPosted">
-          <div class="absolute top-3 left-3 flex justify-center items-center w-9 h-9 bg-ivory rounded-full">
-            <span class="text-sm font-fr">JP</span>
-          </div>
-          <textarea
-            v-model="jpText"
-            maxlength="500"
-            class="border-r border-ivory50 flex-1 container mx-auto p-3 pt-14 rounded-l-3xl h-72 leading-6 font-jp bg-dark text-ivory text-sm placeholder-ivory resize-none"
-            placeholder="日本語で日記を書いてみよう。"
-            @blur="validateJpInput"
-          ></textarea>
-        </div>
-        <!-- 日本語入力部分 post後 -->
-        <div class="relative w-full" v-else>
-          <div class="absolute top-3 left-3 flex justify-center items-center w-9 h-9 bg-ivory rounded-full">
-            <span class="text-sm font-fr">You</span>
-          </div>
-          <div
-            class="border-r border-ivory50 flex-1 container mx-auto p-3 pt-14 rounded-l-3xl h-72 leading-6 font-jp bg-dark text-ivory text-sm"
-          >
-            {{ frText }}
-          </div>
-        </div>
-
-        <!-- フランス語入力部分 -->
-        <div class="relative w-full" v-if="!isPosted">
-          <div class="absolute top-3 left-3 flex justify-center items-center w-9 h-9 bg-ivory rounded-full">
-            <span class="text-sm font-fr">FR</span>
-          </div>
-          <textarea
-            v-model="frText"
-            maxlength="1500"
-            type="text"
-            pattern="^[a-zA-Z0-9]+$"
-            class="flex-1 container mx-auto p-3 pt-14 rounded-r-3xl h-72 font-fr font-light bg-dark text-ivory placeholder-ivory resize-none"
-            placeholder="Essayez d'écrire un journal en français."
-          ></textarea>
-        </div>
-
-        <!-- フランス語入力部分 post後 -->
-        <div class="relative w-full" v-else>
-          <div class="absolute top-3 left-3 flex justify-center items-center w-9 h-9 bg-ivory rounded-full">
-            <span class="text-sm font-fr">Ai</span>
-          </div>
-          <div
-            class="border-r border-ivory50 flex-1 container mx-auto p-3 pt-14 rounded-r-3xl h-72 leading-6 font-jp bg-dark text-ivory text-sm"
-          >
-            {{ aiText }}
-          </div>
-        </div>
-      </div>
-    </div>
+    <BilingualCard
+      :left-label="isPosted ? 'You' : 'JP'"
+      :right-label="isPosted ? 'Ai' : 'FR'"
+      :left-text="frText"
+      :right-text="aiText"
+      inner
+    >
+      <!-- post 前は入力欄、post 後は左右とも読み取り専用の本文(長文はスクロールして読める) -->
+      <template v-if="!isPosted" #left>
+        <textarea
+          v-model="jpText"
+          maxlength="500"
+          class="border-r border-ivory50 flex-1 container mx-auto p-3 pt-14 rounded-l-3xl h-72 leading-6 font-jp bg-dark text-ivory text-sm placeholder-ivory resize-none"
+          placeholder="日本語で日記を書いてみよう。"
+          @blur="validateJpInput"
+        ></textarea>
+      </template>
+      <template v-if="!isPosted" #right>
+        <textarea
+          v-model="frText"
+          maxlength="1500"
+          type="text"
+          pattern="^[a-zA-Z0-9]+$"
+          class="flex-1 container mx-auto p-3 pt-14 rounded-r-3xl h-72 font-fr font-light bg-dark text-ivory placeholder-ivory resize-none"
+          placeholder="Essayez d'écrire un journal en français."
+        ></textarea>
+      </template>
+    </BilingualCard>
     <!-- 日記入力欄下のチェックボタン -->
     <div class="w-full relative" v-if="!isPosted">
       <PrimaryButton @click="postDiary" class="absolute left-1/2 top-0 transform -translate-x-1/2">Post</PrimaryButton>

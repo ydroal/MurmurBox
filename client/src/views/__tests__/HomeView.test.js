@@ -77,4 +77,19 @@ describe('Home.vue Tests', () => {
     expect(wrapper.vm.aiText).toBe('AI created text');
     expect(wrapper.vm.isPosted).toBe(true);
   });
+
+  it('should show both results in scrollable panes after posting', async () => {
+    wrapper.vm.frText = 'Bonjour '.repeat(300);
+    wrapper.vm.aiText = 'Salut '.repeat(300);
+    wrapper.vm.isPosted = true;
+    await wrapper.vm.$nextTick();
+
+    expect(wrapper.findAll('textarea').length).toBe(0);
+    const panes = wrapper.findAll('.container');
+    expect(panes.length).toBe(2);
+    // どちらの面も本文を #scrollbar で包み、全文が DOM にある(はみ出した分はスクロールして読める)
+    expect(panes[0].find('#scrollbar').text()).toContain('Bonjour');
+    expect(panes[1].find('#scrollbar').text()).toContain('Salut');
+    expect(panes[0].text().length).toBeGreaterThan(2000);
+  });
 });
