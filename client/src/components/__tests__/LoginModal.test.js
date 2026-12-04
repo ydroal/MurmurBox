@@ -88,6 +88,17 @@ describe('LoginModal.vue Tests', () => {
       await loginButton.trigger('click');
       expect(spy).toHaveBeenCalled();
     });
+    it('labels the close button and makes it a 44px tap target on small screens', () => {
+      const close = wrapper.find('button[aria-label="閉じる"]');
+      expect(close.exists()).toBe(true);
+      expect(close.classes()).toContain('w-11');
+      expect(close.classes()).toContain('h-11');
+    });
+    it('breaks the sentence after the comma on small screens only', () => {
+      const br = wrapper.find('p br');
+      expect(br.exists()).toBe(true);
+      expect(br.classes()).toContain('md:hidden');
+    });
   });
 
   // APIリクエストのテスト

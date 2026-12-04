@@ -64,21 +64,30 @@ const handleGoogleLogin = async () => {
 
 <template>
   <div class="flex justify-center fixed top-0 left-0 w-full h-full bg-black095 z-50">
-    <div class="flex flex-col w-2/5 h-[60%] overflow-hidden rounded-[20px] mt-[6%]">
-      <div class="relative bg-ivory p-5 flex flex-1 flex-col items-center justify-start">
-        <h1 class="font-en mt-10 mb-0 text-[1.9rem] font-semibold text-dark">Welcome in MurmurBox.</h1>
-        <p class="font-en font-light text-sm leading-6 inline-block text-dark">
-          To take full advantage of MurmurBox, please log in.
+    <div
+      class="flex flex-col w-[calc(100%-48px)] max-w-[400px] md:max-w-none md:w-2/5 h-auto md:h-[60%] overflow-hidden rounded-3xl md:rounded-[20px] mt-[15vh] md:mt-[6%] self-start"
+    >
+      <div class="relative bg-ivory p-5 pb-16 md:pb-5 flex flex-1 flex-col items-center justify-start">
+        <h1
+          class="font-title md:font-en mt-8 md:mt-10 mb-2 md:mb-0 text-[23px] md:text-[1.9rem] font-semibold text-dark text-center"
+        >
+          Welcome in MurmurBox.
+        </h1>
+        <p class="font-en font-light text-sm leading-6 inline-block text-dark text-center">
+          To take full advantage of MurmurBox,
+          <br class="md:hidden" />
+          please log in.
         </p>
         <img src="@/assets/logo.svg" alt="MurmurBox. Logo" class="absolute bottom-2 right-3 w-[18%] h-auto" />
         <button
-          class="absolute top-[0.3%] right-[0.3%] w-7 h-7 rounded-full bg-[#313539] text-[#f4f2f0] text-lg font-thin leading-7 text-center border-none cursor-pointer"
+          class="absolute top-1 right-1 md:top-[0.3%] md:right-[0.3%] w-11 h-11 md:w-7 md:h-7 rounded-full bg-[#313539] text-[#f4f2f0] text-lg font-thin leading-[44px] md:leading-7 text-center border-none cursor-pointer"
+          aria-label="閉じる"
           @click="loginModalStore.closeModal"
         >
           &#10005;
         </button>
       </div>
-      <div class="bg-white p-5 flex flex-1 items-center justify-center">
+      <div class="bg-white p-5 py-8 md:py-5 flex flex-1 items-center justify-center">
         <button class="gsi-material-button" @click="handleGoogleLogin">
           <div class="gsi-material-button-state"></div>
           <div class="gsi-material-button-content-wrapper">
