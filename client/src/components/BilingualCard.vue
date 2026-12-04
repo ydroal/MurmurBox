@@ -1,5 +1,6 @@
 <script setup>
-// 日本語/フランス語など、左右 2 つの面を並べるカード。
+// 日本語/フランス語など、2 つの面を持つカード。スマホは上下に積み(1 枚の角丸のカードに見えるよう、上の面は上の角、下の面は下の角を丸める)、
+// タブレット以上(md〜)は左右に並べる。
 // 面の中身は slot(left / right)で渡す。slot を渡さないときは、読み取り専用の本文(leftText / rightText)を表示する。
 defineProps({
   leftLabel: { type: String, required: true },
@@ -17,14 +18,14 @@ defineProps({
 
 <template>
   <div class="w-full">
-    <div class="flex gap-0">
+    <div class="flex flex-col md:flex-row gap-0">
       <div class="relative w-full">
         <div class="absolute top-3 left-3 flex justify-center items-center w-9 h-9 bg-ivory rounded-full">
           <span class="text-sm font-fr">{{ leftLabel }}</span>
         </div>
         <slot name="left">
           <div
-            class="border-r border-ivory50 flex-1 container mx-auto p-3 pt-14 rounded-l-3xl h-72 leading-6 font-jp bg-dark text-ivory text-sm"
+            class="border-b border-ivory50 md:border-b-0 md:border-r flex-1 container mx-auto p-3 pt-14 rounded-t-3xl md:rounded-tr-none md:rounded-l-3xl h-48 md:h-72 leading-6 font-jp bg-dark text-ivory text-sm"
             :class="{ 'read-more': scrollable }"
             :data-testid="leftTestId"
           >
@@ -41,7 +42,7 @@ defineProps({
         </div>
         <slot name="right">
           <div
-            class="border-r border-ivory50 flex-1 container mx-auto p-3 pt-14 rounded-r-3xl h-72 leading-6 font-jp bg-dark text-ivory text-sm"
+            class="md:border-r border-ivory50 flex-1 container mx-auto p-3 pt-14 rounded-b-3xl md:rounded-bl-none md:rounded-r-3xl h-48 md:h-72 leading-6 font-jp bg-dark text-ivory text-sm"
             :data-testid="rightTestId"
           >
             <div v-if="inner" id="scrollbar">
