@@ -2,10 +2,10 @@
 import axiosInstance from '@/axios';
 import { ref, onMounted, watch } from 'vue';
 import { useUserStore } from '@/stores/user';
-import UserIcon from '@/assets/icons/icon_user.png';
 import { getStorage, ref as storageRef, uploadBytes, getDownloadURL } from 'firebase/storage';
 import PrimaryButton from '@/components/PrimaryButton.vue';
 import { resizeImage } from '@/utils/resizeImage';
+import UserAvatar from '@/components/UserAvatar.vue';
 
 const userStore = useUserStore();
 const fileInput = ref(null);
@@ -121,12 +121,12 @@ watch(editMode, newValue => {
           class="hidden"
         />
         <div v-if="editMode && selectedFile">
-          <img :src="previewImageUrl || userInfo.profileImageUrl || UserIcon" alt="Preview" class="object-contain" />
+          <UserAvatar :src="previewImageUrl || userInfo.profileImageUrl" alt="Preview" class="object-contain" />
         </div>
 
         <!-- <label for="file-input"> -->
         <label for="file-input" v-if="!selectedFile || !editMode">
-          <img :src="userInfo.profileImageUrl || UserIcon" alt="UserIcon" class="object-contain" />
+          <UserAvatar :src="userInfo.profileImageUrl" alt="UserIcon" class="object-contain" />
         </label>
       </div>
 

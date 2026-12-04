@@ -1,8 +1,8 @@
 <script setup>
 import PopupForm from '@/components/PopupForm.vue';
 import BilingualCard from '@/components/BilingualCard.vue';
-import UserIcon from '@/assets/icons/icon_user.png';
 import { formatDate, timeSince } from '@/utils/date';
+import UserAvatar from '@/components/UserAvatar.vue';
 
 // Feed と Edit me の投稿 1 件分。コメント/添削パネルの状態は、親が useCommentCorrectionPanel() で作って渡す。
 defineProps({
@@ -15,7 +15,7 @@ defineProps({
   <div class="w-full mb-4">
     <div class="flex items-center">
       <div class="flex justify-start items-center space-x-1.5 mb-2 pl-1">
-        <img :src="post.profileImageUrl || UserIcon" alt="User Icon" class="w-11 h-11 rounded-full object-cover" />
+        <UserAvatar :src="post.profileImageUrl" alt="User Icon" class="w-11 h-11 rounded-full object-cover" />
         <span class="text-dark font-bold">{{ post.username }}</span>
       </div>
       <span class="text-dark text-sm font-en ml-auto pr-2">{{ formatDate(post.createdAt) }}</span>
@@ -87,8 +87,8 @@ defineProps({
       >
         <div class="flex items-center space-x-4">
           <!-- ユーザーアイコン -->
-          <img
-            :src="comment.profileImageUrl || UserIcon"
+          <UserAvatar
+            :src="comment.profileImageUrl"
             class="w-11 h-11 rounded-full object-cover"
             :alt="comment.username"
           />
@@ -116,8 +116,8 @@ defineProps({
       >
         <div class="flex items-center space-x-4">
           <!-- ユーザーアイコン -->
-          <img
-            :src="correction.profileImageUrl || UserIcon"
+          <UserAvatar
+            :src="correction.profileImageUrl"
             class="w-11 h-11 rounded-full object-cover"
             :alt="correction.username"
           />

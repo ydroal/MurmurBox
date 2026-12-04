@@ -5,10 +5,10 @@ import { usePostsStore } from '@/stores/posts';
 import { useRouter } from 'vue-router';
 import { useLoginModalStore } from '@/stores/loginModal';
 import axiosInstance from '@/axios';
-import UserIcon from '@/assets/icons/icon_user.png';
 import { formatDateUtc as formatDate, timeSince } from '@/utils/date';
 import BilingualCard from '@/components/BilingualCard.vue';
 import PrimaryButton from '@/components/PrimaryButton.vue';
+import UserAvatar from '@/components/UserAvatar.vue';
 
 const userStore = useUserStore();
 const postsStore = usePostsStore();
@@ -514,8 +514,8 @@ const showPreviousDiary = () => {
           >
             <div class="flex items-center space-x-4">
               <!-- ユーザーアイコン -->
-              <img
-                :src="correction.profileImageUrl || UserIcon"
+              <UserAvatar
+                :src="correction.profileImageUrl"
                 class="w-11 h-11 rounded-full object-cover"
                 :alt="correction.username"
               />
@@ -542,8 +542,8 @@ const showPreviousDiary = () => {
           >
             <div class="flex items-center space-x-4">
               <!-- ユーザーアイコン -->
-              <img
-                :src="comment.profileImageUrl || UserIcon"
+              <UserAvatar
+                :src="comment.profileImageUrl"
                 class="w-11 h-11 rounded-full object-cover"
                 :alt="comment.username"
               />
@@ -587,12 +587,7 @@ const showPreviousDiary = () => {
                 </label>
               </fieldset>
             </div>
-            <PrimaryButton
-              @click="updatePrivacyLevel"
-              size="sm"
-            >
-              Update
-            </PrimaryButton>
+            <PrimaryButton @click="updatePrivacyLevel" size="sm">Update</PrimaryButton>
           </div>
           <!-- 添削リクエスト変更 -->
           <div class="flex justify-start w-[40%] mb-5">
@@ -605,12 +600,7 @@ const showPreviousDiary = () => {
                 </label>
               </fieldset>
             </div>
-            <PrimaryButton
-              @click="updateCorrectionRequest"
-              size="sm"
-            >
-              Update
-            </PrimaryButton>
+            <PrimaryButton @click="updateCorrectionRequest" size="sm">Update</PrimaryButton>
           </div>
         </div>
         <!-- 前の日記、次の日記 -->
