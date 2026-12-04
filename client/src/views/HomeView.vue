@@ -24,6 +24,7 @@ const aiText = ref('');
 const isPosted = ref(false); // Post前後でUI切り替え
 const privacyLevel = ref(false); // 公開範囲の初期値はpublic
 const revisionRequested = ref(false); // 添削リクエストの初期値
+const isPosting = ref(false); // 送信中(二重送信を防ぐ)
 const showTooltip = ref(false);
 
 const validateJpInput = () => {
@@ -37,6 +38,8 @@ const validateJpInput = () => {
 
 // Postボタンのクリックアクション
 const postDiary = async () => {
+  if (isPosting.value) return;
+  isPosting.value = true;
   try {
     const res = await axiosInstance.post('/post', {
       jpText: jpText.value,
@@ -49,6 +52,8 @@ const postDiary = async () => {
     isPosted.value = true;
   } catch (error) {
     console.error('Error posting diary data:', error);
+  } finally {
+    isPosting.value = false;
   }
 };
 
@@ -65,10 +70,13 @@ const handleMouseLeave = () => {
 
 <template>
   <div class="pt-14 md:pt-[104px] lg:pt-24 px-0 md:px-4 lg:px-5">
-    <h2 class="font-jp text-dark text-base font-light text-center" :class="{ 'mb-16': !isPosted, 'mb-1': isPosted }">
+    <h2
+      class="font-jp text-dark text-base font-light text-center"
+      :class="{ 'mb-6 md:mb-16': !isPosted, 'mb-1': isPosted }"
+    >
       {{ isPosted ? 'AIの作成した日記と比べてみよう' : '日記を書く。' }}
     </h2>
-    <p class="font-jp text-dark text-xs text-center mb-12" v-if="isPosted">
+    <p class="font-jp text-dark text-xs text-center mb-6 md:mb-12" v-if="isPosted">
       気になるフレーズや単語は辞書登録できるよ。
     </p>
     <BilingualCard
@@ -83,7 +91,7 @@ const handleMouseLeave = () => {
         <textarea
           v-model="jpText"
           maxlength="500"
-          class="border-r border-ivory50 flex-1 container mx-auto p-3 pt-14 rounded-l-3xl h-72 leading-6 font-jp bg-dark text-ivory text-sm placeholder-ivory resize-none"
+          class="border-b border-ivory50 md:border-b-0 md:border-r flex-1 container mx-auto p-3 pt-14 rounded-t-3xl md:rounded-tr-none md:rounded-l-3xl h-[150px] md:h-72 leading-6 font-jp bg-dark text-ivory text-base md:text-sm placeholder-ivory resize-none"
           placeholder="日本語で日記を書いてみよう。"
           @blur="validateJpInput"
         ></textarea>
@@ -94,34 +102,49 @@ const handleMouseLeave = () => {
           maxlength="1500"
           type="text"
           pattern="^[a-zA-Z0-9]+$"
-          class="flex-1 container mx-auto p-3 pt-14 rounded-r-3xl h-72 font-fr font-light bg-dark text-ivory placeholder-ivory resize-none"
+          class="flex-1 container mx-auto p-3 pt-14 rounded-b-3xl md:rounded-bl-none md:rounded-r-3xl h-[150px] md:h-72 font-fr font-light bg-dark text-ivory placeholder-ivory resize-none"
           placeholder="Essayez d'écrire un journal en français."
         ></textarea>
       </template>
     </BilingualCard>
     <!-- 日記入力欄下のチェックボタン -->
-    <div class="w-full relative" v-if="!isPosted">
-      <PrimaryButton @click="postDiary" class="absolute left-1/2 top-0 transform -translate-x-1/2">Post</PrimaryButton>
-      <div class="flex justify-end mt-3 mr-0.5 space-x-6">
-        <div class="flex flex-col -mt-[0.2rem]">
-          <p class="font-jp text-dark text-sm font-semibold mb-0.5">公開範囲</p>
-          <fieldset class="checkbox flex flex-col items-start">
-            <label for="privacy-checkbox" class="ml-0 text-sm font-jp text-dark">
+    <!-- スマホは設定の枠 → Post の順に縦に並べる(flex-col-reverse)。md 以上は従来の配置 -->
+    <div class="w-full relative flex flex-col-reverse md:block" v-if="!isPosted">
+      <PrimaryButton
+        block
+        :disabled="isPosting"
+        @click="postDiary"
+        class="mt-4 md:mt-0 md:absolute md:left-1/2 md:top-0 md:-translate-x-1/2 md:transform"
+      >
+        {{ isPosting ? 'Posting…' : 'Post' }}
+      </PrimaryButton>
+      <div
+        class="flex flex-col md:flex-row md:justify-end md:space-x-6 mt-4 md:mt-3 md:mr-0.5 p-4 md:p-0 bg-white/50 md:bg-transparent rounded-3xl md:rounded-none"
+      >
+        <div class="flex justify-between items-start md:flex-col md:justify-start md:-mt-[0.2rem]">
+          <p class="font-jp text-dark text-sm font-semibold mb-0.5 pt-3 md:pt-0">公開範囲</p>
+          <fieldset class="checkbox flex flex-col items-start w-[152px] md:w-auto">
+            <label for="privacy-checkbox" class="ml-0 min-h-[44px] md:min-h-0 text-sm font-jp text-dark">
               <input id="privacy-checkbox" type="checkbox" value="" v-model="privacyLevel" />
               Private
             </label>
           </fieldset>
         </div>
-        <div class="flex flex-col -mt-[0.2rem]">
-          <p class="font-jp text-dark text-sm font-semibold mb-0.5">添削リクエスト</p>
-          <fieldset class="checkbox flex flex-col items-start">
-            <label for="auto-correction-checkbox" class="ml-0 mb-0.5 text-sm font-jp text-dark">
+        <div
+          class="flex justify-between items-start mt-2 pt-2 border-t border-dark/20 md:flex-col md:justify-start md:mt-0 md:pt-0 md:border-t-0 md:-mt-[0.2rem]"
+        >
+          <p class="font-jp text-dark text-sm font-semibold mb-0.5 pt-3 md:pt-0">添削リクエスト</p>
+          <fieldset class="checkbox flex flex-col items-start w-[152px] md:w-auto">
+            <label
+              for="auto-correction-checkbox"
+              class="ml-0 md:mb-0.5 min-h-[44px] md:min-h-0 text-sm font-jp text-dark"
+            >
               <input id="auto-correction-checkbox" type="checkbox" value="" checked disabled />
               自動添削（固定）
             </label>
             <label
               for="user-correction-checkbox"
-              class="ml-0 text-sm font-jp text-dark"
+              class="ml-0 min-h-[44px] md:min-h-0 text-sm font-jp text-dark"
               @mouseover="handleMouseOver"
               @mouseleave="handleMouseLeave"
             >

@@ -92,4 +92,42 @@ describe('Home.vue Tests', () => {
     expect(panes[1].find('#scrollbar').text()).toContain('Salut');
     expect(panes[0].text().length).toBeGreaterThan(2000);
   });
+
+  it('should disable the post button and show Posting… while the request is pending', async () => {
+    let finish;
+    axiosInstance.post.mockImplementationOnce(
+      () =>
+        new Promise(resolve => {
+          finish = () => resolve({ data: { frText: 'Bonjour!', aiText: 'AI' } });
+        })
+    );
+    axiosInstance.post.mockClear();
+    const button = wrapper.find('button');
+    expect(button.text()).toBe('Post');
+
+    await button.trigger('click');
+    expect(wrapper.find('button').text()).toBe('Posting…');
+    expect(wrapper.find('button').attributes('disabled')).toBeDefined();
+
+    // 送信中にもう一度押しても、二重には送られない
+    await wrapper.find('button').trigger('click');
+    expect(axiosInstance.post).toHaveBeenCalledTimes(1);
+
+    finish();
+    await new Promise(resolve => setTimeout(resolve));
+    await wrapper.vm.$nextTick();
+    expect(wrapper.vm.isPosted).toBe(true);
+  });
+
+  it('should re-enable the post button when posting fails', async () => {
+    axiosInstance.post.mockRejectedValueOnce(new Error('network'));
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const button = wrapper.find('button');
+    await button.trigger('click');
+    await new Promise(resolve => setTimeout(resolve));
+    await wrapper.vm.$nextTick();
+    expect(wrapper.find('button').text()).toBe('Post');
+    expect(wrapper.find('button').attributes('disabled')).toBeUndefined();
+    expect(wrapper.vm.isPosted).toBe(false);
+  });
 });

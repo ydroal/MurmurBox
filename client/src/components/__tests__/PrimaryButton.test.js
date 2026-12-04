@@ -49,4 +49,14 @@ describe('PrimaryButton', () => {
     await wrapper.find('button').trigger('click');
     expect(onClick).not.toHaveBeenCalled();
   });
+
+  it('is 4rem wide by default and full width on small screens with block', () => {
+    expect(mount(PrimaryButton).find('button').classes()).toContain('w-16');
+    const block = mount(PrimaryButton, { props: { block: true } })
+      .find('button')
+      .classes();
+    expect(block).toContain('w-full');
+    expect(block).toContain('md:w-16');
+    expect(block).not.toContain('w-16');
+  });
 });
