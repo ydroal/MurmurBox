@@ -5,7 +5,7 @@ import LoginButton from './LoginButton.vue';
 
 <template>
   <header
-    class="h-14 md:h-[104px] lg:h-32 flex justify-between items-center md:items-start px-4 md:px-8 lg:px-16 py-0 md:py-2 lg:py-5 fixed top-0 left-0 right-0 z-30"
+    class="h-14 md:h-[104px] lg:h-32 flex justify-between items-center md:items-start px-3 md:px-8 lg:px-16 py-0 md:py-2 lg:py-5 fixed top-0 left-0 right-0 z-30"
   >
     <router-link to="/">
       <img src="@/assets/logo.svg" alt="MurmurBox Logo" class="logo" />
