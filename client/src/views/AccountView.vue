@@ -5,6 +5,7 @@ import { useUserStore } from '@/stores/user';
 import UserIcon from '@/assets/icons/icon_user.png';
 import { getStorage, ref as storageRef, uploadBytes, getDownloadURL } from 'firebase/storage';
 import PrimaryButton from '@/components/PrimaryButton.vue';
+import { resizeImage } from '@/utils/resizeImage';
 
 const userStore = useUserStore();
 const fileInput = ref(null);
@@ -22,16 +23,29 @@ onMounted(async () => {
 });
 
 // 選択された画像のプレビューを表示
+const clearPreview = () => {
+  if (previewImageUrl.value) URL.revokeObjectURL(previewImageUrl.value);
+  previewImageUrl.value = null;
+};
+
 const onFileChange = event => {
-  selectedFile.value = event.target.files[0];
-  previewImageUrl.value = URL.createObjectURL(selectedFile.value); //オブジェクトURLを作成
+  const file = event.target.files && event.target.files[0];
+  if (!file) return; // 選択がキャンセルされたときは何もしない
+  if (!file.type.startsWith('image/')) {
+    alert('Please select an image file.');
+    event.target.value = '';
+    return;
+  }
+  clearPreview();
+  selectedFile.value = file;
+  previewImageUrl.value = URL.createObjectURL(file); //オブジェクトURLを作成
 };
 
 const cancelEdit = () => {
   editMode.value = false;
   userInfo.value = { ...initialUserInfo.value }; // 初期状態に戻す
   selectedFile.value = null;
-  previewImageUrl.value = null;
+  clearPreview();
 };
 
 const edit = () => {
@@ -48,7 +62,9 @@ const update = async () => {
     const fileName = `${userStore.user.uid}_${Date.now()}`;
     const fileRef = storageRef(storage, `profile_images/${userStore.user.uid}/${fileName}`);
     try {
-      await uploadBytes(fileRef, selectedFile.value);
+      // アップロード前に縮小する(長辺 512px の JPEG)
+      const resized = await resizeImage(selectedFile.value);
+      await uploadBytes(fileRef, resized, { contentType: 'image/jpeg' });
       const newProfileUrl = await getDownloadURL(fileRef);
       updates.profileImageUrl = newProfileUrl;
       userInfo.value.profileImageUrl = newProfileUrl;
@@ -99,6 +115,7 @@ watch(editMode, newValue => {
           id="file-input"
           ref="fileInput"
           type="file"
+          accept="image/*"
           @change="onFileChange"
           :disabled="!editMode"
           class="hidden"
