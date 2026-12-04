@@ -32,7 +32,7 @@ vi.mock('@/axios.js', () => {
         status: 200,
         data: { user: { username: 'testuser', profileImageUrl: 'http://example.com/new-image.jpg' } }
       })
-    ),
+    )
   };
 
   return {
@@ -64,40 +64,53 @@ describe('AccountView.vue Tests', () => {
 
   it('should upload an image and update user info', async () => {
     const file = new File(['dummy content'], 'test.jpg', { type: 'image/jpeg' });
-  
+
     // Editボタンをクリックして編集モードに切り替え
     await wrapper.find('[data-testid="edit-button"]').trigger('click');
-  
+
     // Vueが再描画するまで待機
     await wrapper.vm.$nextTick();
-  
+
     // 編集モードが true であることを確認
     expect(wrapper.vm.editMode).toBe(true);
-  
+
     // input[type="file"] が存在するか確認
     const input = wrapper.find('input[type="file"]');
     expect(input.exists()).toBe(true);
-  
+
     // ファイルの設定とイベントのトリガー
     Object.defineProperty(input.element, 'files', {
-      value: [file],
+      value: [file]
     });
     await input.trigger('change');
-  
+
     // Vueがファイル選択に基づいて再描画するまで待機
     await wrapper.vm.$nextTick();
-  
+
     // Updateボタンをクリックしてアップロードをトリガー
     const updateButton = wrapper.find('[data-testid="update-button"]');
     expect(updateButton.exists()).toBe(true);
     await updateButton.trigger('click');
-  
+
     // Vueが再描画するまで待機
     await wrapper.vm.$nextTick();
-  
+
     // アップロードおよび更新の確認
     expect(uploadBytes).toHaveBeenCalled(); // Ensure the image is uploaded
     expect(axiosInstance.put).toHaveBeenCalled(); // Ensure the data is sent
   });
-  
+
+  it('should put Cancel before Update in the DOM while editing (Cancel on the left on mobile)', async () => {
+    await wrapper.find('[data-testid="edit-button"]').trigger('click');
+    const buttons = wrapper.findAll('button').map(b => b.attributes('data-testid'));
+    expect(buttons.indexOf('cancel-button')).toBeGreaterThan(-1);
+    expect(buttons.indexOf('cancel-button')).toBeLessThan(buttons.indexOf('update-button'));
+  });
+
+  it('should leave edit mode when Cancel is clicked', async () => {
+    await wrapper.find('[data-testid="edit-button"]').trigger('click');
+    await wrapper.find('[data-testid="cancel-button"]').trigger('click');
+    expect(wrapper.vm.editMode).toBe(false);
+    expect(wrapper.find('[data-testid="edit-button"]').exists()).toBe(true);
+  });
 });
