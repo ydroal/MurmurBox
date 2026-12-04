@@ -6,6 +6,9 @@ import { useRouter } from 'vue-router';
 import { useLoginModalStore } from '@/stores/loginModal';
 import axiosInstance from '@/axios';
 import UserIcon from '@/assets/icons/icon_user.png';
+import { formatDateUtc as formatDate, timeSince } from '@/utils/date';
+import BilingualCard from '@/components/BilingualCard.vue';
+import PrimaryButton from '@/components/PrimaryButton.vue';
 
 const userStore = useUserStore();
 const postsStore = usePostsStore();
@@ -54,52 +57,6 @@ watch(
   },
   { immediate: true }
 );
-
-const formatDate = dateStr => {
-  const date = new Date(dateStr);
-
-  // 各部分のゼロ埋め
-  // const year = date.getFullYear();
-  // const month = String(date.getMonth() + 1).padStart(2, '0');
-  // const day = String(date.getDate()).padStart(2, '0');
-  // const hours = String(date.getHours()).padStart(2, '0');
-  // const minutes = String(date.getMinutes()).padStart(2, '0');
-
-  const year = date.getUTCFullYear();
-  const month = String(date.getUTCMonth() + 1).padStart(2, '0');
-  const day = String(date.getUTCDate()).padStart(2, '0');
-  const hours = String(date.getUTCHours()).padStart(2, '0');
-  const minutes = String(date.getUTCMinutes()).padStart(2, '0');
-
-  // カスタムフォーマットの組み立て
-  return `${year}/${month}/${day} ${hours}:${minutes}`;
-};
-
-const timeSince = date => {
-  const seconds = Math.floor((new Date() - date) / 1000);
-  let interval = seconds / 31536000;
-
-  if (interval > 1) {
-    return date.toLocaleDateString();
-  }
-  interval = seconds / 2592000;
-  if (interval > 1) {
-    return Math.floor(interval) + ' months ago';
-  }
-  interval = seconds / 86400;
-  if (interval > 1) {
-    return Math.floor(interval) + 'd';
-  }
-  interval = seconds / 3600;
-  if (interval > 1) {
-    return Math.floor(interval) + 'h';
-  }
-  interval = seconds / 60;
-  if (interval > 1) {
-    return Math.floor(interval) + 'm';
-  }
-  return Math.floor(seconds) + ' seconds ago';
-};
 
 const deleteDiary = async postId => {
   try {
@@ -212,7 +169,7 @@ const showPreviousDiary = () => {
 
 <template>
   <div class="container">
-    <div class="pt-24 px-5">
+    <div class="pt-14 md:pt-[104px] lg:pt-24 px-0 md:px-4 lg:px-5">
       <h2 class="font-jp text-dark text-base font-light text-center mb-8">私の日記</h2>
     </div>
     <div class="flex flex-col items-center justify-center py-8 px-4">
@@ -521,36 +478,13 @@ const showPreviousDiary = () => {
         <div class="flex items-center">
           <span class="text-dark text-sm font-en ml-auto mb-2 pr-2">{{ formatDate(selectedDiary.createdAt) }}</span>
         </div>
-        <div class="w-full">
-          <div class="flex gap-0">
-            <!-- 日本語部分 -->
-            <div class="relative w-full">
-              <div class="absolute top-3 left-3 flex justify-center items-center w-9 h-9 bg-ivory rounded-full">
-                <span class="text-sm font-fr">{{ selectedLanguage === 'jp' ? 'JP' : 'AI' }}</span>
-              </div>
-              <div
-                class="read-more border-r border-ivory50 flex-1 container mx-auto p-3 pt-14 rounded-l-3xl h-72 leading-6 font-jp bg-dark text-ivory text-sm"
-              >
-                <div id="scrollbar">
-                  {{ selectedLanguage === 'jp' ? selectedDiary.jpText : selectedDiary.aiText }}
-                </div>
-              </div>
-            </div>
-            <!-- フランス語部分 -->
-            <div class="relative w-full">
-              <div class="absolute top-3 left-3 flex justify-center items-center w-9 h-9 bg-ivory rounded-full">
-                <span class="text-sm font-fr">FR</span>
-              </div>
-              <div
-                class="border-r border-ivory50 flex-1 container mx-auto p-3 pt-14 rounded-r-3xl h-72 leading-6 font-jp bg-dark text-ivory text-sm"
-              >
-                <div id="scrollbar">
-                  {{ selectedDiary.frText }}
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+        <BilingualCard
+          :left-label="selectedLanguage === 'jp' ? 'JP' : 'AI'"
+          right-label="FR"
+          :left-text="selectedLanguage === 'jp' ? selectedDiary.jpText : selectedDiary.aiText"
+          :right-text="selectedDiary.frText"
+          inner
+        />
         <!-- コメント＆添削 -->
         <div v-if="!selectedDiary.privacyLevel" class="flex justify-end items-center mt-3 mr-2">
           <span
@@ -653,12 +587,12 @@ const showPreviousDiary = () => {
                 </label>
               </fieldset>
             </div>
-            <button
+            <PrimaryButton
               @click="updatePrivacyLevel"
-              class="bg-orange text-ivory font-en text-sm w-16 h-[30px] rounded-xl hover:bg-orange-700"
+              size="sm"
             >
               Update
-            </button>
+            </PrimaryButton>
           </div>
           <!-- 添削リクエスト変更 -->
           <div class="flex justify-start w-[40%] mb-5">
@@ -671,12 +605,12 @@ const showPreviousDiary = () => {
                 </label>
               </fieldset>
             </div>
-            <button
+            <PrimaryButton
               @click="updateCorrectionRequest"
-              class="bg-orange text-ivory font-en text-sm w-16 h-[30px] rounded-xl hover:bg-orange-700"
+              size="sm"
             >
               Update
-            </button>
+            </PrimaryButton>
           </div>
         </div>
         <!-- 前の日記、次の日記 -->

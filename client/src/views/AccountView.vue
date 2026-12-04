@@ -4,6 +4,7 @@ import { ref, onMounted, watch } from 'vue';
 import { useUserStore } from '@/stores/user';
 import UserIcon from '@/assets/icons/icon_user.png';
 import { getStorage, ref as storageRef, uploadBytes, getDownloadURL } from 'firebase/storage';
+import PrimaryButton from '@/components/PrimaryButton.vue';
 
 const userStore = useUserStore();
 const fileInput = ref(null);
@@ -89,9 +90,9 @@ watch(editMode, newValue => {
 </script>
 
 <template>
-  <div class="pt-36 px-5 flex justify-center">
+  <div class="pt-[88px] md:pt-36 px-0 md:px-4 lg:px-5 flex justify-center">
     <div
-      class="bg-dark rounded-1 w-[600px] h-[400px] rounded-3xl relative flex flex-col items-center justify-center mt-4"
+      class="bg-dark rounded-1 w-full md:w-[600px] h-auto md:h-[400px] pt-[72px] pb-6 md:pt-0 md:pb-0 rounded-3xl relative flex flex-col items-center justify-center mt-4"
     >
       <div class="bg-white rounded-full w-28 h-28 absolute -top-14 truncate">
         <input
@@ -112,7 +113,7 @@ watch(editMode, newValue => {
         </label>
       </div>
 
-      <h2 class="self-start mt-3 ml-6 mb-1 text-lg font-semibold font-en text-ivory">My account</h2>
+      <h2 class="self-start mt-2 ml-6 mb-1 text-lg font-semibold font-en text-ivory">My account</h2>
       <hr class="w-full border-[0.5px] border-ivory border-solid" />
       <div class="text-ivory mt-10 w-2/3">
         <p class="text-ms font-semibold text-ivory ml-1">User name</p>
@@ -139,29 +140,9 @@ watch(editMode, newValue => {
         />
       </div>
       <div class="flex justify-end space-x-4 w-2/3 mt-3">
-        <button
-          @click="edit"
-          class="bg-orange text-ivory font-en w-16 h-10 rounded-xl hover:bg-orange-700"
-          v-if="!editMode"
-          data-testid="edit-button"
-        >
-          Edit
-        </button>
-        <button
-          @click="update"
-          class="bg-orange text-ivory font-en w-16 h-10 rounded-xl hover:bg-orange-700"
-          v-if="editMode"
-          data-testid="update-button"
-        >
-          Update
-        </button>
-        <button
-          @click="cancelEdit"
-          class="bg-orange text-ivory font-en w-16 h-10 rounded-xl hover:bg-orange-700"
-          v-if="editMode"
-        >
-          Cancel
-        </button>
+        <PrimaryButton @click="edit" v-if="!editMode" data-testid="edit-button" surface="dark">Edit</PrimaryButton>
+        <PrimaryButton @click="update" v-if="editMode" data-testid="update-button" surface="dark">Update</PrimaryButton>
+        <PrimaryButton @click="cancelEdit" v-if="editMode" surface="dark">Cancel</PrimaryButton>
       </div>
     </div>
   </div>

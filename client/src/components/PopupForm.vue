@@ -1,5 +1,6 @@
 <script setup>
 import { ref } from 'vue';
+import PrimaryButton from '@/components/PrimaryButton.vue';
 
 const emit = defineEmits(['submit', 'close']);
 const props = defineProps({
@@ -49,12 +50,7 @@ const closePopup = () => {
             ></textarea>
           </div>
           <div class="flex self-end">
-            <button
-              @click="submit"
-              class="ml-auto bg-orange text-ivory font-en w-16 h-10 rounded-xl hover:bg-orange-700"
-            >
-              Post
-            </button>
+            <PrimaryButton @click="submit" class="ml-auto">Post</PrimaryButton>
           </div>
         </div>
       </div>

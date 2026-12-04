@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from 'vue';
+import { computed, ref, onMounted, onUnmounted } from 'vue';
 import { usePostsStore } from '@/stores/posts';
 
 const postsStore = usePostsStore();
@@ -7,13 +7,34 @@ const newRevisions = computed(() => postsStore.newRevisionCount);
 
 // ツールチップの表示状態を管理
 const showTooltip = ref(false);
+
+// スマホでは、入力欄にフォーカスがある間ナビを隠す(キーボードの上に重ならないように)
+const isTextField = el => el instanceof HTMLElement && (el.tagName === 'TEXTAREA' || el.tagName === 'INPUT');
+const inputFocused = ref(false);
+const onFocusIn = e => {
+  inputFocused.value = isTextField(e.target);
+};
+const onFocusOut = () => {
+  inputFocused.value = false;
+};
+onMounted(() => {
+  document.addEventListener('focusin', onFocusIn);
+  document.addEventListener('focusout', onFocusOut);
+});
+onUnmounted(() => {
+  document.removeEventListener('focusin', onFocusIn);
+  document.removeEventListener('focusout', onFocusOut);
+});
 </script>
 
 <template>
   <footer
-    class="font-en w-[600px] rounded-3xl fixed bottom-5 left-1/2 -translate-x-1/2 z-30 bg-dark shadow-md flex justify-around items-center"
+    class="footer-tab font-en rounded-[18px] md:rounded-3xl fixed z-30 bg-dark shadow-md flex justify-around items-center md:w-[600px] md:left-1/2 md:-translate-x-1/2 md:bottom-5"
+    :class="{ 'max-md:hidden': inputFocused }"
   >
-    <nav class="flex justify-between items-center max-w-screen-xl mx-auto px-[2.75rem] py-[0.6rem]">
+    <nav
+      class="grid grid-cols-6 w-full p-[7px] md:flex md:w-auto md:justify-between md:items-center md:max-w-screen-xl md:mx-auto md:px-[2.75rem] md:py-[0.6rem]"
+    >
       <router-link to="/" class="tab" exact-active-class="active">
         <div class="icon-container">
           <svg
@@ -184,7 +205,7 @@ const showTooltip = ref(false);
         <!-- 通知バッジ -->
         <div
           v-if="newRevisions > 0"
-          class="absolute inline-flex items-center justify-center w-6 h-6 text-[0.8rem] text-dark bg-orange rounded-full -top-2 -end-[0.8rem]"
+          class="absolute inline-flex items-center justify-center w-[18px] h-[18px] text-[0.7rem] top-0 end-1 md:w-6 md:h-6 md:text-[0.8rem] md:-top-2 md:-end-[0.8rem] text-dark bg-orange rounded-full"
         >
           {{ newRevisions }}
         </div>
@@ -195,6 +216,23 @@ const showTooltip = ref(false);
 </template>
 
 <style scoped>
+/* スマホ: 画面幅 − 左右 12px、下は safe-area を足す。タブレット以上(768px〜)は Tailwind のクラスで従来の位置 */
+.footer-tab {
+  left: 12px;
+  right: 12px;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  height: 64px;
+}
+
+@media (min-width: 768px) {
+  .footer-tab {
+    left: 50%;
+    right: auto;
+    bottom: 1.25rem;
+    height: auto;
+  }
+}
+
 .tab {
   /* 各タブの共通のスタイル */
   position: relative;
@@ -206,6 +244,11 @@ const showTooltip = ref(false);
   margin-right: 28px; /* 最後のタブ以外に適用 */
   text-decoration: none;
   color: var(--custom-ivory);
+}
+
+/* dark の面の上なので、フォーカスの枠は ivory にする */
+.tab:focus-visible {
+  outline-color: var(--custom-ivory);
 }
 
 .tab:last-child {
@@ -279,5 +322,36 @@ const showTooltip = ref(false);
   border-bottom: 1px solid var(--custom-dark); /* 下側にborder */
   transform: translate(-50%, 55%) rotate(45deg); /* 表示位置を左方向に半分戻し、下方向に移動。かつ45度時計回りに回転 */
   transform-origin: center center; /* 回転の基準位置を中心に指定 */
+}
+
+/* スマホのナビ: 6 等分、アイコンの高さ 24px、ラベル 10.5px、選択中は 50×50px */
+@media (max-width: 767px) {
+  .tab {
+    width: auto;
+    height: 50px;
+    margin-right: 0;
+    justify-content: center;
+  }
+
+  .tab.active {
+    width: 50px;
+    height: 50px;
+    margin-inline: auto;
+    border-radius: 12px;
+  }
+
+  .icon {
+    height: 24px;
+    width: auto;
+  }
+
+  .icon-container {
+    height: 24px;
+  }
+
+  .tab span {
+    font-size: 0.65625rem;
+    margin-top: 2px;
+  }
 }
 </style>

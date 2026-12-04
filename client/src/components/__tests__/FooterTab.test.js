@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils';
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { createRouter, createWebHistory } from 'vue-router';
 import { createPinia, setActivePinia } from 'pinia';
 import { usePostsStore } from '@/stores/posts';
@@ -51,5 +51,48 @@ describe('FooterTab.vue Tests', () => {
     await router.isReady();
     const dicoLink = wrapper.find('a[href="/dico"]');
     expect(dicoLink.classes()).toContain('active');
+  });
+
+  it('should hide the nav on small screens while a text field has focus', async () => {
+    const footer = wrapper.find('footer');
+    const textarea = document.createElement('textarea');
+    document.body.appendChild(textarea);
+
+    textarea.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+    await wrapper.vm.$nextTick();
+    expect(footer.classes()).toContain('max-md:hidden');
+
+    textarea.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+    await wrapper.vm.$nextTick();
+    expect(footer.classes()).not.toContain('max-md:hidden');
+
+    textarea.remove();
+  });
+
+  it('should not hide the nav when a non-text element has focus', async () => {
+    const button = document.createElement('button');
+    document.body.appendChild(button);
+    button.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+    await wrapper.vm.$nextTick();
+    expect(wrapper.find('footer').classes()).not.toContain('max-md:hidden');
+    button.remove();
+  });
+
+  it('should also hide the nav for an input element', async () => {
+    const input = document.createElement('input');
+    document.body.appendChild(input);
+    input.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+    await wrapper.vm.$nextTick();
+    expect(wrapper.find('footer').classes()).toContain('max-md:hidden');
+    input.remove();
+  });
+
+  it('should stop listening for focus events after unmount', () => {
+    const remove = vi.spyOn(document, 'removeEventListener');
+    wrapper.unmount();
+    const events = remove.mock.calls.map(call => call[0]);
+    expect(events).toContain('focusin');
+    expect(events).toContain('focusout');
+    remove.mockRestore();
   });
 });

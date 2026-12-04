@@ -40,7 +40,7 @@ describe('PopupForm.vue Tests', () => {
     await textarea.setValue('New input');
     await wrapper.vm.$nextTick();
 
-    const postButton = wrapper.find('button.bg-orange');
+    const postButton = wrapper.find('button[data-surface]');
     await postButton.trigger('click');
     await wrapper.vm.$nextTick();
 
@@ -58,7 +58,7 @@ describe('PopupForm.vue Tests', () => {
     await textarea.setValue('');
     await wrapper.vm.$nextTick();
 
-    const postButton = wrapper.find('button.bg-orange');
+    const postButton = wrapper.find('button[data-surface]');
     await postButton.trigger('click');
     await wrapper.vm.$nextTick();
 
