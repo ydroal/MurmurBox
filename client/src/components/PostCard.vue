@@ -160,6 +160,7 @@ const isOpen = mode => {
         :isVisible="panel.isPopupVisible"
         :title="panel.currentMode === 'comment' ? 'Add Comment' : 'Add Correction'"
         :placeholder="panel.currentMode === 'comment' ? 'コメントを入力してください' : '添削を入力してください'"
+        :subtitle="`${post.username} さんの日記への${panel.currentMode === 'comment' ? 'コメント' : '添削'}`"
         :inputText="panel.currentInputText"
         @close="panel.closePopup"
         @submit="panel.handleSubmit"
