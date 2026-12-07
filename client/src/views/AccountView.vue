@@ -121,12 +121,12 @@ watch(editMode, newValue => {
           :disabled="!editMode"
           class="hidden"
         />
-        <div v-if="editMode && selectedFile">
+        <div v-if="editMode && selectedFile" class="w-full h-full">
           <UserAvatar :src="previewImageUrl || userInfo.profileImageUrl" alt="Preview" class="w-full h-full object-cover" />
         </div>
 
         <!-- <label for="file-input"> -->
-        <label for="file-input" v-if="!selectedFile || !editMode">
+        <label for="file-input" v-if="!selectedFile || !editMode" class="block w-full h-full">
           <UserAvatar :src="userInfo.profileImageUrl" alt="UserIcon" class="w-full h-full object-cover" />
         </label>
       </div>
