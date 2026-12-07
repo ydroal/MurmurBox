@@ -140,7 +140,7 @@ const handleMouseLeave = () => {
               class="ml-0 md:mb-0.5 min-h-[44px] md:min-h-0 text-sm font-jp text-dark"
             >
               <input id="auto-correction-checkbox" type="checkbox" value="" checked disabled />
-              自動添削（固定）
+              AI添削（固定）
             </label>
             <label
               for="user-correction-checkbox"
