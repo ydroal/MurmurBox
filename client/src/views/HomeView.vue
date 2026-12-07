@@ -91,7 +91,7 @@ const handleMouseLeave = () => {
         <textarea
           v-model="jpText"
           maxlength="500"
-          class="lg:border-r border-ivory50 flex-1 container mx-auto p-3 pt-14 rounded-t-3xl md:rounded-tr-none md:rounded-l-3xl h-[150px] md:h-72 leading-6 font-jp bg-dark text-ivory text-base md:text-sm placeholder-ivory resize-none"
+          class="block lg:border-r border-ivory50 flex-1 container mx-auto p-3 pt-14 rounded-t-3xl md:rounded-tr-none md:rounded-l-3xl h-[150px] md:h-72 leading-6 font-jp bg-dark text-ivory text-base md:text-sm placeholder-ivory resize-none"
           placeholder="日本語で日記を書いてみよう。"
           @blur="validateJpInput"
         ></textarea>
@@ -102,7 +102,7 @@ const handleMouseLeave = () => {
           maxlength="1500"
           type="text"
           pattern="^[a-zA-Z0-9]+$"
-          class="flex-1 container mx-auto p-3 pt-14 rounded-b-3xl md:rounded-bl-none md:rounded-r-3xl h-[150px] md:h-72 font-fr font-light bg-dark text-ivory placeholder-ivory resize-none"
+          class="block flex-1 container mx-auto p-3 pt-14 rounded-b-3xl md:rounded-bl-none md:rounded-r-3xl h-[150px] md:h-72 font-fr font-light bg-dark text-ivory placeholder-ivory resize-none"
           placeholder="Essayez d'écrire un journal en français."
         ></textarea>
       </template>
@@ -200,6 +200,13 @@ const handleMouseLeave = () => {
   border: solid var(--custom-dark);
 }
 
+/* スマホ・タブレットは、モックどおり細い線(PC は従来の太さ) */
+@media (max-width: 1023px) {
+  .checkbox label::before {
+    border-width: 1.5px;
+  }
+}
+
 .checkbox label:has(:checked)::before {
   background-color: #deaa5a;
   border: none;
@@ -207,9 +214,9 @@ const handleMouseLeave = () => {
 
 .checkbox label:has(:checked)::after {
   position: absolute;
-  top: 6px;
-  left: 6px;
-  transform: rotate(45deg);
+  top: 50%;
+  left: 8px;
+  transform: translate(-50%, -50%) rotate(45deg);
   width: 4px;
   height: 8px;
   border: solid #fff;
