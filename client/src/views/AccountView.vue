@@ -59,13 +59,14 @@ const update = async () => {
   }
   if (selectedFile.value) {
     const storage = getStorage();
-    const fileName = `${userStore.user.uid}_${Date.now()}`;
-    const fileRef = storageRef(storage, `profile_images/${userStore.user.uid}/${fileName}`);
+    // 同じパスに上書きする(変更のたびにファイルが増えないように)
+    const fileRef = storageRef(storage, `profile_images/${userStore.user.uid}/avatar.jpg`);
     try {
       // アップロード前に縮小する(長辺 512px の JPEG)
       const resized = await resizeImage(selectedFile.value);
       await uploadBytes(fileRef, resized, { contentType: 'image/jpeg' });
-      const newProfileUrl = await getDownloadURL(fileRef);
+      // URL が同じだとブラウザのキャッシュで古い画像が出るので、更新のたびに変わる印を付ける
+      const newProfileUrl = `${await getDownloadURL(fileRef)}&v=${Date.now()}`;
       updates.profileImageUrl = newProfileUrl;
       userInfo.value.profileImageUrl = newProfileUrl;
     } catch (error) {
@@ -121,12 +122,12 @@ watch(editMode, newValue => {
           class="hidden"
         />
         <div v-if="editMode && selectedFile">
-          <UserAvatar :src="previewImageUrl || userInfo.profileImageUrl" alt="Preview" class="object-contain" />
+          <UserAvatar :src="previewImageUrl || userInfo.profileImageUrl" alt="Preview" class="w-full h-full object-cover" />
         </div>
 
         <!-- <label for="file-input"> -->
         <label for="file-input" v-if="!selectedFile || !editMode">
-          <UserAvatar :src="userInfo.profileImageUrl" alt="UserIcon" class="object-contain" />
+          <UserAvatar :src="userInfo.profileImageUrl" alt="UserIcon" class="w-full h-full object-cover" />
         </label>
       </div>
 
