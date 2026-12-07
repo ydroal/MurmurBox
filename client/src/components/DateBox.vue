@@ -38,7 +38,7 @@ onMounted(() => {
   position: relative;
   display: flex;
   align-items: center;
-  height: 36px;
+  height: 28px;
   padding: 0 10px;
   border: 1px solid var(--custom-dark);
   border-radius: 10px;
