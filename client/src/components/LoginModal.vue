@@ -80,7 +80,7 @@ const handleGoogleLogin = async () => {
         </p>
         <img src="@/assets/logo.svg" alt="MurmurBox. Logo" class="absolute bottom-2 right-3 w-[18%] h-auto" />
         <button
-          class="absolute top-1 right-1 md:top-[0.3%] md:right-[0.3%] w-11 h-11 md:w-7 md:h-7 rounded-full bg-[#313539] text-[#f4f2f0] text-lg font-thin leading-[44px] md:leading-7 text-center border-none cursor-pointer"
+          class="absolute top-[0.3%] right-[0.3%] w-8 h-8 md:w-7 md:h-7 rounded-full bg-[#313539] text-[#f4f2f0] text-lg font-thin leading-8 md:leading-7 text-center border-none cursor-pointer"
           aria-label="閉じる"
           @click="loginModalStore.closeModal"
         >
