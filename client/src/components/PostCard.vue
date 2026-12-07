@@ -106,7 +106,7 @@ const isOpen = mode => {
         class="flex justify-between w-full md:w-1/2 py-6 px-4 mb-4 md:mb-8 bg-white/50 rounded-3xl"
         data-testid="comment-item"
       >
-        <div class="flex items-center space-x-4">
+        <div class="flex items-start md:items-center space-x-4">
           <!-- ユーザーアイコン -->
           <UserAvatar
             :src="comment.profileImageUrl"
@@ -135,7 +135,7 @@ const isOpen = mode => {
         class="flex justify-between w-full md:w-1/2 py-6 px-4 mb-4 md:mb-8 bg-white/50 rounded-3xl"
         data-testid="correction-item"
       >
-        <div class="flex items-center space-x-4">
+        <div class="flex items-start md:items-center space-x-4">
           <!-- ユーザーアイコン -->
           <UserAvatar
             :src="correction.profileImageUrl"
