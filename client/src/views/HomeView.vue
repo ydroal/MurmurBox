@@ -91,7 +91,7 @@ const handleMouseLeave = () => {
         <textarea
           v-model="jpText"
           maxlength="500"
-          class="border-b border-ivory50 md:border-b-0 md:border-r flex-1 container mx-auto p-3 pt-14 rounded-t-3xl md:rounded-tr-none md:rounded-l-3xl h-[150px] md:h-72 leading-6 font-jp bg-dark text-ivory text-base md:text-sm placeholder-ivory resize-none"
+          class="lg:border-r border-ivory50 flex-1 container mx-auto p-3 pt-14 rounded-t-3xl md:rounded-tr-none md:rounded-l-3xl h-[150px] md:h-72 leading-6 font-jp bg-dark text-ivory text-base md:text-sm placeholder-ivory resize-none"
           placeholder="日本語で日記を書いてみよう。"
           @blur="validateJpInput"
         ></textarea>
