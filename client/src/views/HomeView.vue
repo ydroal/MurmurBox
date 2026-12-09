@@ -91,7 +91,7 @@ const handleMouseLeave = () => {
         <textarea
           v-model="jpText"
           maxlength="500"
-          class="block lg:border-r border-ivory50 flex-1 container mx-auto p-3 pt-14 rounded-t-3xl md:rounded-tr-none md:rounded-l-3xl h-[150px] md:h-72 leading-6 font-jp bg-dark text-ivory text-base md:text-sm placeholder-ivory resize-none"
+          class="block lg:border-r border-ivory50 flex-1 container mx-auto p-3 pt-14 rounded-t-3xl md:rounded-tr-none md:rounded-l-3xl h-[150px] md:h-72 leading-6 font-jp bg-dark text-ivory text-base md:text-sm placeholder-ivory placeholder:text-sm resize-none"
           placeholder="日本語で日記を書いてみよう。"
           @blur="validateJpInput"
         ></textarea>
@@ -102,7 +102,7 @@ const handleMouseLeave = () => {
           maxlength="1500"
           type="text"
           pattern="^[a-zA-Z0-9]+$"
-          class="block flex-1 container mx-auto p-3 pt-14 rounded-b-3xl md:rounded-bl-none md:rounded-r-3xl h-[150px] md:h-72 font-fr font-light bg-dark text-ivory placeholder-ivory resize-none"
+          class="block flex-1 container mx-auto p-3 pt-14 rounded-b-3xl md:rounded-bl-none md:rounded-r-3xl h-[150px] md:h-72 font-fr font-light bg-dark text-ivory placeholder-ivory placeholder:text-sm resize-none"
           placeholder="Essayez d'écrire un journal en français."
         ></textarea>
       </template>
@@ -140,7 +140,7 @@ const handleMouseLeave = () => {
               class="ml-0 md:mb-0.5 min-h-[44px] md:min-h-0 text-sm font-jp text-dark"
             >
               <input id="auto-correction-checkbox" type="checkbox" value="" checked disabled />
-              AI添削（固定）
+              AI添削
             </label>
             <label
               for="user-correction-checkbox"
@@ -196,15 +196,9 @@ const handleMouseLeave = () => {
   width: 17px;
   height: 17px;
   border-radius: 3px;
+  border-width: 1.5px !important;
   background-color: transparent;
   border: solid var(--custom-dark);
-}
-
-/* スマホ・タブレットは、モックどおり細い線(PC は従来の太さ) */
-@media (max-width: 1023px) {
-  .checkbox label::before {
-    border-width: 1.5px;
-  }
 }
 
 .checkbox label:has(:checked)::before {
