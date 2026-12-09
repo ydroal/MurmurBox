@@ -41,7 +41,7 @@ const addDico = async () => {
           <textarea
             v-model="frWord"
             maxlength="500"
-            class="border-b border-ivory50 md:border-b-0 md:border-r flex-1 container mx-auto p-3 pt-14 rounded-t-3xl md:rounded-tr-none md:rounded-l-3xl h-[84px] md:h-44 leading-6 font-fr bg-dark text-ivory text-base md:text-sm placeholder-ivory resize-none"
+            class="block lg:border-r border-ivory50 flex-1 container mx-auto p-3 pt-14 rounded-t-3xl md:rounded-tr-none md:rounded-l-3xl h-[84px] md:h-44 leading-6 font-fr bg-dark text-ivory text-base md:text-sm placeholder-ivory placeholder:text-sm resize-none"
             placeholder="ex）amour"
           ></textarea>
         </template>
@@ -52,7 +52,7 @@ const addDico = async () => {
             maxlength="300"
             type="text"
             pattern="^[a-zA-Z0-9]+$"
-            class="flex-1 container mx-auto p-3 pt-14 rounded-b-3xl md:rounded-bl-none md:rounded-r-3xl h-[84px] md:h-44 font-jp font-light leading-6 bg-dark text-ivory text-base md:text-sm placeholder-ivory resize-none"
+            class="block flex-1 container mx-auto p-3 pt-14 rounded-b-3xl md:rounded-bl-none md:rounded-r-3xl h-[84px] md:h-44 font-jp font-light leading-6 bg-dark text-ivory text-base md:text-sm placeholder-ivory placeholder:text-sm resize-none"
             placeholder="愛、恋愛、好み、愛着"
           ></textarea>
         </template>
