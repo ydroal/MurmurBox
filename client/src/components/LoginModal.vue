@@ -65,7 +65,7 @@ const handleGoogleLogin = async () => {
 <template>
   <div class="flex justify-center fixed top-0 left-0 w-full h-full bg-black095 z-50">
     <div
-      class="flex flex-col w-[calc(100%-48px)] max-w-[400px] md:max-w-none md:w-2/5 h-auto md:h-[60%] overflow-hidden rounded-3xl md:rounded-[20px] mt-[15vh] md:mt-[6%] self-start"
+      class="flex flex-col w-[calc(100%-48px)] max-w-[400px] md:max-w-none md:w-[480px] lg:w-2/5 h-auto md:h-[60%] overflow-hidden rounded-3xl md:rounded-[20px] mt-[15vh] md:mt-[6%] self-start"
     >
       <div class="relative bg-ivory p-5 pb-16 md:pb-5 flex flex-1 flex-col items-center justify-start">
         <h1
