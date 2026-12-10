@@ -3,10 +3,10 @@ rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
     match /profile_images/{userId}/{fileName} {
-      // 本人だけが、5MB 未満の画像を保存できる
+      // 本人だけが、1MB 未満の画像を保存できる(クライアントが長辺 512px の JPEG に縮小してから送る)
       allow create, update: if request.auth != null
                             && request.auth.uid == userId
-                            && request.resource.size < 5 * 1024 * 1024
+                            && request.resource.size < 1 * 1024 * 1024
                             && request.resource.contentType.matches('image/.*');
       // 本人だけが削除できる
       allow delete: if request.auth != null && request.auth.uid == userId;

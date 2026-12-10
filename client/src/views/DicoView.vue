@@ -33,7 +33,7 @@ const addDico = async () => {
 <template>
   <div class="pt-14 md:pt-[104px] lg:pt-24 px-0 md:px-4 lg:px-5">
     <h2 class="font-jp text-dark text-base font-light text-center mb-1">辞書登録</h2>
-    <p class="font-jp text-dark text-xs text-center mb-10">覚えておきたい単語やフレーズを辞書に追加しよう。</p>
+    <p class="font-jp text-dark text-xs text-center mb-6 md:mb-10">覚えておきたい単語やフレーズを辞書に追加しよう。</p>
     <div class="w-full">
       <BilingualCard left-label="FR" right-label="JP">
         <!-- フランス単語入力部分 -->
@@ -41,7 +41,7 @@ const addDico = async () => {
           <textarea
             v-model="frWord"
             maxlength="500"
-            class="border-r border-ivory50 flex-1 container mx-auto p-3 pt-14 rounded-l-3xl h-44 leading-6 font-fr bg-dark text-ivory text-sm placeholder-ivory resize-none"
+            class="block lg:border-r border-ivory50 flex-1 container mx-auto p-3 pt-14 rounded-t-3xl md:rounded-tr-none md:rounded-l-3xl h-[84px] md:h-44 leading-6 font-fr bg-dark text-ivory text-base md:text-sm placeholder-ivory placeholder:text-sm resize-none"
             placeholder="ex）amour"
           ></textarea>
         </template>
@@ -52,17 +52,28 @@ const addDico = async () => {
             maxlength="300"
             type="text"
             pattern="^[a-zA-Z0-9]+$"
-            class="flex-1 container mx-auto p-3 pt-14 rounded-r-3xl h-44 font-jp font-light leading-6 bg-dark text-ivory text-sm placeholder-ivory resize-none"
+            class="block flex-1 container mx-auto p-3 pt-14 rounded-b-3xl md:rounded-bl-none md:rounded-r-3xl h-[84px] md:h-44 font-jp font-light leading-6 bg-dark text-ivory text-base md:text-sm placeholder-ivory placeholder:text-sm resize-none"
             placeholder="愛、恋愛、好み、愛着"
           ></textarea>
         </template>
       </BilingualCard>
 
       <div class="w-full relative">
-        <PrimaryButton @click="addDico" class="absolute left-1/2 top-0 transform -translate-x-1/2">Add</PrimaryButton>
+        <PrimaryButton
+          block
+          @click="addDico"
+          class="mt-4 md:mt-0 md:absolute md:left-1/2 md:top-0 md:-translate-x-1/2 md:transform"
+        >
+          Add
+        </PrimaryButton>
         <Snackbar :isVisible="snackbarVisible" :message="snackbarMessage" />
         <div class="flex justify-end mt-3">
-          <router-link to="/my-dico">
+          <!-- スマホ: 文字リンク。タブレット以上: 従来の四角いボタン -->
+          <router-link to="/my-dico" class="md:hidden flex items-center min-h-[44px] text-sm font-jp text-dark">
+            <img src="@/assets/icons/icon_dico.svg" alt="" class="w-5 h-5 mr-1.5 brightness-0" aria-hidden="true" />
+            My Dico を見る ›
+          </router-link>
+          <router-link to="/my-dico" class="hidden md:block">
             <div class="flex flex-col justify-center items-center w-[60px] h-[60px] bg-dark rounded-[15px]">
               <img src="@/assets/icons/icon_dico.svg" alt="My dico" class="icon-container" />
               <span class="text-xs text-ivory mt-1">My Dico</span>

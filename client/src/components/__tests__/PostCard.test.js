@@ -109,4 +109,40 @@ describe('PostCard', () => {
     const notSelected = mountCard({}, makePanel({ isPopupVisible: true, selectedPostId: 'other' }));
     expect(notSelected.findComponent({ name: 'PopupForm' }).exists()).toBe(false);
   });
+
+  it('shows a read-only "correction requested" note on mobile only when a correction was requested', () => {
+    const on = mountCard({ revisionRequested: true });
+    const note = on.find('span.md\\:hidden');
+    expect(note.exists()).toBe(true);
+    expect(note.text()).toContain('添削リクエストあり');
+    expect(note.find('input').exists()).toBe(false);
+
+    const off = mountCard({ revisionRequested: false });
+    expect(off.text()).not.toContain('添削リクエストあり');
+  });
+
+  it('marks the open button with aria-pressed', () => {
+    const closed = mountCard();
+    expect(closed.find('[data-testid="comment-button"]').attributes('aria-pressed')).toBe('false');
+    expect(closed.find('[data-testid="correction-button"]').attributes('aria-pressed')).toBe('false');
+
+    const comments = mountCard({}, makePanel({ displayComments: true, selectedPostId: 'p1' }));
+    expect(comments.find('[data-testid="comment-button"]').attributes('aria-pressed')).toBe('true');
+    expect(comments.find('[data-testid="correction-button"]').attributes('aria-pressed')).toBe('false');
+
+    const corrections = mountCard({}, makePanel({ displayCorrections: true, selectedPostId: 'p1' }));
+    expect(corrections.find('[data-testid="correction-button"]').attributes('aria-pressed')).toBe('true');
+  });
+
+  it('does not mark the buttons of a post that is not selected', () => {
+    const wrapper = mountCard({}, makePanel({ displayComments: true, selectedPostId: 'other' }));
+    expect(wrapper.find('[data-testid="comment-button"]').attributes('aria-pressed')).toBe('false');
+  });
+
+  it('keeps exactly one post wrapper and gives icon buttons accessible names', () => {
+    const wrapper = mountCard();
+    expect(wrapper.findAll('.w-full.mb-4').length).toBe(1);
+    expect(wrapper.find('[data-testid="comment-button"]').attributes('aria-label')).toBe('コメント');
+    expect(wrapper.find('[data-testid="correction-button"]').attributes('aria-label')).toBe('添削');
+  });
 });

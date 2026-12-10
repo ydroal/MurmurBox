@@ -1,24 +1,35 @@
 <script setup>
 import PopupForm from '@/components/PopupForm.vue';
 import BilingualCard from '@/components/BilingualCard.vue';
-import UserIcon from '@/assets/icons/icon_user.png';
 import { formatDate, timeSince } from '@/utils/date';
+import UserAvatar from '@/components/UserAvatar.vue';
 
 // Feed と Edit me の投稿 1 件分。コメント/添削パネルの状態は、親が useCommentCorrectionPanel() で作って渡す。
-defineProps({
+const props = defineProps({
   post: { type: Object, required: true },
   panel: { type: Object, required: true }
 });
+
+// この投稿のコメント(または添削)が開いているか
+const isOpen = mode => {
+  const { panel, post } = props;
+  const shown = mode === 'comment' ? panel.displayComments : panel.displayCorrections;
+  return Boolean(shown) && panel.selectedPostId === post.postId;
+};
 </script>
 
 <template>
   <div class="w-full mb-4">
     <div class="flex items-center">
       <div class="flex justify-start items-center space-x-1.5 mb-2 pl-1">
-        <img :src="post.profileImageUrl || UserIcon" alt="User Icon" class="w-11 h-11 rounded-full object-cover" />
-        <span class="text-dark font-bold">{{ post.username }}</span>
+        <UserAvatar
+          :src="post.profileImageUrl"
+          alt="User Icon"
+          class="w-10 h-10 md:w-11 md:h-11 rounded-full object-cover"
+        />
+        <span class="text-dark font-bold text-[15px] md:text-base">{{ post.username }}</span>
       </div>
-      <span class="text-dark text-sm font-en ml-auto pr-2">{{ formatDate(post.createdAt) }}</span>
+      <span class="text-dark text-xs md:text-sm font-en ml-auto pr-2">{{ formatDate(post.createdAt) }}</span>
     </div>
 
     <BilingualCard
@@ -31,48 +42,58 @@ defineProps({
       inner
       scrollable
     />
-    <!-- 添削リクエスト -->
-    <div class="flex justify-end items-center mt-3 mr-0.5">
-      <div
-        :class="{
-          'revision-request-true': post.revisionRequested,
-          'revision-request-false': !post.revisionRequested
-        }"
-      ></div>
-      <!-- <div class="revision-request-true"></div> -->
-      <span class="ml-[0.5em] text-sm font-jp text-dark">添削リクエスト</span>
-    </div>
+    <!-- スマホは 1 行(左: 添削リクエストあり、右: アイコンボタン)。md 以上は従来の 2 段 -->
+    <div class="flex items-center md:block mt-2 md:mt-0">
+      <!-- 添削リクエスト(スマホ。読むだけの表示なのでチェックボックスにしない) -->
+      <span v-if="post.revisionRequested" class="md:hidden text-xs font-jp text-dark">✓ 添削リクエストあり</span>
+      <!-- 添削リクエスト(md 以上) -->
+      <div class="hidden md:flex justify-end items-center mt-3 mr-0.5">
+        <div
+          :class="{
+            'revision-request-true': post.revisionRequested,
+            'revision-request-false': !post.revisionRequested
+          }"
+        ></div>
+        <span class="ml-[0.5em] text-sm font-jp text-dark">添削リクエスト</span>
+      </div>
 
-    <!-- 通知バッジ群 -->
-    <div class="flex justify-end mt-1 mr-4 mb-2">
-      <button
-        type="button"
-        class="relative inline-flex items-center p-3"
-        @click="panel.togglePopup(post.postId, 'comment', post.commentCount)"
-        data-testid="comment-button"
-      >
-        <img src="@/assets/icons/icon_comment.svg" alt="My dico" class="w-5 h-5" aria-hidden="true" />
-        <div
-          v-if="post.commentCount > 0"
-          class="absolute inline-flex items-center justify-center w-5 h-5 text-[0.6rem] text-dark bg-orange rounded-full top-0 -end-[0.6rem]"
+      <!-- 通知バッジ群 -->
+      <div class="flex justify-end ml-auto md:ml-0 md:mt-1 md:mr-4 md:mb-2">
+        <button
+          type="button"
+          class="relative inline-flex items-center justify-center w-11 h-11 md:w-auto md:h-auto md:p-3"
+          :class="{ 'bg-dark/10 rounded-xl lg:bg-transparent': isOpen('comment') }"
+          :aria-pressed="isOpen('comment')"
+          :aria-label="'コメント'"
+          @click="panel.togglePopup(post.postId, 'comment', post.commentCount)"
+          data-testid="comment-button"
         >
-          {{ post.commentCount }}
-        </div>
-      </button>
-      <button
-        type="button"
-        class="relative inline-flex items-center p-3"
-        @click="panel.togglePopup(post.postId, 'correction', post.correctionCount)"
-        data-testid="correction-button"
-      >
-        <img src="@/assets/icons/icon_edited.svg" alt="My dico" class="w-5 h-5" aria-hidden="true" />
-        <div
-          v-if="post.correctionCount > 0"
-          class="absolute inline-flex items-center justify-center w-5 h-5 text-[0.6rem] text-dark bg-orange rounded-full top-0 -end-[0.6rem]"
+          <img src="@/assets/icons/icon_comment.svg" alt="" class="w-5 h-5" aria-hidden="true" />
+          <div
+            v-if="post.commentCount > 0"
+            class="absolute inline-flex items-center justify-center w-5 h-5 text-[0.6rem] text-dark bg-orange rounded-full top-0 -end-[0.6rem] md:-end-[0.6rem] end-0"
+          >
+            {{ post.commentCount }}
+          </div>
+        </button>
+        <button
+          type="button"
+          class="relative inline-flex items-center justify-center w-11 h-11 md:w-auto md:h-auto md:p-3"
+          :class="{ 'bg-dark/10 rounded-xl lg:bg-transparent': isOpen('correction') }"
+          :aria-pressed="isOpen('correction')"
+          :aria-label="'添削'"
+          @click="panel.togglePopup(post.postId, 'correction', post.correctionCount)"
+          data-testid="correction-button"
         >
-          {{ post.correctionCount }}
-        </div>
-      </button>
+          <img src="@/assets/icons/icon_edited.svg" alt="" class="w-5 h-5" aria-hidden="true" />
+          <div
+            v-if="post.correctionCount > 0"
+            class="absolute inline-flex items-center justify-center w-5 h-5 text-[0.6rem] text-dark bg-orange rounded-full top-0 -end-[0.6rem] md:-end-[0.6rem] end-0"
+          >
+            {{ post.correctionCount }}
+          </div>
+        </button>
+      </div>
     </div>
 
     <!-- コメントセクション -->
@@ -82,14 +103,14 @@ defineProps({
       <div
         v-for="comment in panel.comments"
         :key="comment.commentId"
-        class="flex justify-between w-1/2 py-6 px-4 mb-8 bg-white/50 rounded-3xl"
+        class="flex justify-between w-full md:w-1/2 py-6 px-4 mb-4 md:mb-8 bg-white/50 rounded-3xl"
         data-testid="comment-item"
       >
-        <div class="flex items-center space-x-4">
+        <div class="flex items-start md:items-center space-x-4">
           <!-- ユーザーアイコン -->
-          <img
-            :src="comment.profileImageUrl || UserIcon"
-            class="w-11 h-11 rounded-full object-cover"
+          <UserAvatar
+            :src="comment.profileImageUrl"
+            class="w-8 h-8 md:w-11 md:h-11 rounded-full object-cover"
             :alt="comment.username"
           />
           <!-- コメント内容 -->
@@ -111,14 +132,14 @@ defineProps({
       <div
         v-for="correction in panel.corrections"
         :key="correction.correctionId"
-        class="flex justify-between w-1/2 py-6 px-4 mb-8 bg-white/50 rounded-3xl"
+        class="flex justify-between w-full md:w-1/2 py-6 px-4 mb-4 md:mb-8 bg-white/50 rounded-3xl"
         data-testid="correction-item"
       >
-        <div class="flex items-center space-x-4">
+        <div class="flex items-start md:items-center space-x-4">
           <!-- ユーザーアイコン -->
-          <img
-            :src="correction.profileImageUrl || UserIcon"
-            class="w-11 h-11 rounded-full object-cover"
+          <UserAvatar
+            :src="correction.profileImageUrl"
+            class="w-8 h-8 md:w-11 md:h-11 rounded-full object-cover"
             :alt="correction.username"
           />
           <!-- 添削内容 -->
@@ -139,11 +160,14 @@ defineProps({
         :isVisible="panel.isPopupVisible"
         :title="panel.currentMode === 'comment' ? 'Add Comment' : 'Add Correction'"
         :placeholder="panel.currentMode === 'comment' ? 'コメントを入力してください' : '添削を入力してください'"
+        :subtitle="`${post.username} さんの日記への${panel.currentMode === 'comment' ? 'コメント' : '添削'}`"
         :inputText="panel.currentInputText"
         @close="panel.closePopup"
         @submit="panel.handleSubmit"
       />
     </div>
+    <!-- 投稿と投稿の間(スマホは 44px) -->
+    <div class="h-7 md:hidden"></div>
   </div>
 </template>
 

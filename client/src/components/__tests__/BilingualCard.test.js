@@ -46,4 +46,17 @@ describe('BilingualCard', () => {
     expect(wrapper.find('[data-testid="input-right"]').exists()).toBe(true);
     expect(wrapper.text()).not.toContain('ignored');
   });
+
+  it('stacks the two sides on small screens and puts them side by side from md', () => {
+    const wrapper = mountCard();
+    const row = wrapper.find('.flex');
+    expect(row.classes()).toContain('flex-col');
+    expect(row.classes()).toContain('md:flex-row');
+  });
+
+  it('keeps the card rounded as one piece: top side rounds the top, bottom side the bottom', () => {
+    const wrapper = mountCard({ leftTestId: 'l', rightTestId: 'r' });
+    expect(wrapper.find('[data-testid="l"]').classes()).toContain('rounded-t-3xl');
+    expect(wrapper.find('[data-testid="r"]').classes()).toContain('rounded-b-3xl');
+  });
 });
