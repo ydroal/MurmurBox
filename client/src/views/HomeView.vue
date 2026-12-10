@@ -57,7 +57,6 @@ const postDiary = async () => {
   }
 };
 
-// ツールチップ: マウスオーバーで出し、外すと消す。クリック(タップ)すると固定し、もう一度クリックするか、外側をクリックすると閉じる
 const tooltipPinned = ref(false);
 const tooltipAreaRef = ref(null);
 
@@ -128,7 +127,7 @@ onUnmounted(() => document.removeEventListener('click', handleDocumentClick));
       </template>
     </BilingualCard>
     <!-- 日記入力欄下のチェックボタン -->
-    <!-- スマホは設定の枠 → Post の順に縦に並べる(flex-col-reverse)。md 以上は従来の配置 -->
+    <!-- スマホは設定の枠 → Post の順に縦に並べる(flex-col-reverse) -->
     <div class="w-full relative flex flex-col-reverse md:block" v-if="!isPosted">
       <PrimaryButton
         block
@@ -162,7 +161,7 @@ onUnmounted(() => document.removeEventListener('click', handleDocumentClick));
               <input id="auto-correction-checkbox" type="checkbox" value="" checked disabled />
               AI添削
             </label>
-            <div ref="tooltipAreaRef" class="relative md:static">
+            <div ref="tooltipAreaRef" class="relative md:static w-full md:w-auto">
               <label
                 for="user-correction-checkbox"
                 class="ml-0 min-h-[44px] md:min-h-0 text-sm font-jp text-dark"
@@ -180,7 +179,6 @@ onUnmounted(() => document.removeEventListener('click', handleDocumentClick));
                 ユーザー添削
               </label>
               <!-- ツールチップ -->
-              <!-- スマホはチェックボックスの真上に出し、右端を設定の枠(日記の入力欄)の右端に揃える(枠の p-4 の分だけ右へ)。md 以上は従来の位置 -->
               <div
                 v-show="showTooltip"
                 class="absolute bottom-full mb-3 right-[-16px] w-max md:w-auto md:bottom-8 md:mb-0 md:right-1 text-left"
