@@ -220,7 +220,7 @@ onUnmounted(() => {
 .footer-tab {
   left: 12px;
   right: 12px;
-  bottom: calc(12px + env(safe-area-inset-bottom));
+  bottom: calc(4px + env(safe-area-inset-bottom));
   height: 64px;
 }
 
