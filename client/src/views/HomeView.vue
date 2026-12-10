@@ -180,10 +180,10 @@ onUnmounted(() => document.removeEventListener('click', handleDocumentClick));
                 ユーザー添削
               </label>
               <!-- ツールチップ -->
-              <!-- スマホはチェックボックスの真上に出す(吹き出しの先が下向き=チェックボックスを指す)。md 以上は従来の位置 -->
+              <!-- スマホはチェックボックスの真上に出し、右端を設定の枠(日記の入力欄)の右端に揃える(枠の p-4 の分だけ右へ)。md 以上は従来の位置 -->
               <div
                 v-show="showTooltip"
-                class="absolute bottom-full mb-3 right-0 md:bottom-8 md:mb-0 md:right-1 text-left"
+                class="absolute bottom-full mb-3 right-[-16px] w-max md:w-auto md:bottom-8 md:mb-0 md:right-1 text-left"
               >
                 <span class="tooltip text-white text-xs font-semibold text-left">
                   ユーザー添削にはログインが必要です。
