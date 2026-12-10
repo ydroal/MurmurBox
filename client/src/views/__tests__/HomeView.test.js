@@ -55,6 +55,28 @@ describe('Home.vue Tests', () => {
     expect(tooltip.text()).toContain('ユーザー添削にはログインが必要です。');
   });
 
+  it('keeps the tooltip open after hover then click, and closes it on an outside click', async () => {
+    const label = wrapper.find('label[for="user-correction-checkbox"]');
+    const tooltip = () => wrapper.find('.tooltip').element.parentElement;
+    await label.trigger('mouseover');
+    await label.trigger('click'); // タップ(mouseover → click)で消えない
+    await label.trigger('mouseleave');
+    expect(tooltip().style.display).not.toBe('none');
+
+    document.body.click(); // 外側をクリックすると閉じる
+    await wrapper.vm.$nextTick();
+    expect(tooltip().style.display).toBe('none');
+  });
+
+  it('closes a pinned tooltip when the label is clicked again', async () => {
+    const label = wrapper.find('label[for="user-correction-checkbox"]');
+    const tooltip = () => wrapper.find('.tooltip').element.parentElement;
+    await label.trigger('click');
+    expect(tooltip().style.display).not.toBe('none');
+    await label.trigger('click');
+    expect(tooltip().style.display).toBe('none');
+  });
+
   it('should post a diary when the post button is clicked', async () => {
     wrapper.vm.jpText = 'こんにちは';
     wrapper.vm.frText = 'Bonjour';

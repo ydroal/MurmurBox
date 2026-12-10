@@ -1,7 +1,7 @@
 <script setup>
 // import { auth } from '@/firebase';
 // import { onAuthStateChanged } from 'firebase/auth';
-import { ref, computed } from 'vue';
+import { ref, computed, onMounted, onUnmounted } from 'vue';
 import axiosInstance from '@/axios';
 import { useLoginModalStore } from '@/stores/loginModal';
 import LoginModal from '@/components/LoginModal.vue';
@@ -57,6 +57,10 @@ const postDiary = async () => {
   }
 };
 
+// ツールチップ: マウスオーバーで出し、外すと消す。クリック(タップ)すると固定し、もう一度クリックするか、外側をクリックすると閉じる
+const tooltipPinned = ref(false);
+const tooltipAreaRef = ref(null);
+
 const handleMouseOver = () => {
   if (!isUserLoggedIn.value) {
     showTooltip.value = true;
@@ -64,8 +68,24 @@ const handleMouseOver = () => {
 };
 
 const handleMouseLeave = () => {
-  showTooltip.value = false;
+  if (!tooltipPinned.value) showTooltip.value = false;
 };
+
+const handleClick = () => {
+  if (isUserLoggedIn.value) return;
+  tooltipPinned.value = !tooltipPinned.value;
+  showTooltip.value = tooltipPinned.value;
+};
+
+const handleDocumentClick = event => {
+  if (showTooltip.value && tooltipAreaRef.value && !tooltipAreaRef.value.contains(event.target)) {
+    tooltipPinned.value = false;
+    showTooltip.value = false;
+  }
+};
+
+onMounted(() => document.addEventListener('click', handleDocumentClick));
+onUnmounted(() => document.removeEventListener('click', handleDocumentClick));
 </script>
 
 <template>
@@ -142,28 +162,35 @@ const handleMouseLeave = () => {
               <input id="auto-correction-checkbox" type="checkbox" value="" checked disabled />
               AI添削
             </label>
-            <label
-              for="user-correction-checkbox"
-              class="ml-0 min-h-[44px] md:min-h-0 text-sm font-jp text-dark"
-              @mouseover="handleMouseOver"
-              @mouseleave="handleMouseLeave"
-            >
-              <input
-                id="user-correction-checkbox"
-                type="checkbox"
-                value=""
-                v-model="revisionRequested"
-                :disabled="!isUserLoggedIn"
-              />
-              ユーザー添削
-            </label>
-            <!-- ツールチップ -->
-            <div v-show="showTooltip" class="absolute bottom-8 right-1 text-left">
-              <span class="tooltip text-white text-xs font-semibold text-left">
-                ユーザー添削にはログインが必要です。
-                <br />
-                ログインして他ユーザーのフィードバックをもらいましょう！
-              </span>
+            <div ref="tooltipAreaRef" class="relative md:static">
+              <label
+                for="user-correction-checkbox"
+                class="ml-0 min-h-[44px] md:min-h-0 text-sm font-jp text-dark"
+                @mouseover="handleMouseOver"
+                @mouseleave="handleMouseLeave"
+                @click="handleClick"
+              >
+                <input
+                  id="user-correction-checkbox"
+                  type="checkbox"
+                  value=""
+                  v-model="revisionRequested"
+                  :disabled="!isUserLoggedIn"
+                />
+                ユーザー添削
+              </label>
+              <!-- ツールチップ -->
+              <!-- スマホはチェックボックスの真上に出す(吹き出しの先が下向き=チェックボックスを指す)。md 以上は従来の位置 -->
+              <div
+                v-show="showTooltip"
+                class="absolute bottom-full mb-3 right-0 md:bottom-8 md:mb-0 md:right-1 text-left"
+              >
+                <span class="tooltip text-white text-xs font-semibold text-left">
+                  ユーザー添削にはログインが必要です。
+                  <br />
+                  ログインして他ユーザーのフィードバックをもらいましょう！
+                </span>
+              </div>
             </div>
           </fieldset>
         </div>
