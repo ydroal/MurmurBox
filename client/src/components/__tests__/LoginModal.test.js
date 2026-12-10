@@ -151,6 +151,17 @@ describe('LoginModal.vue Tests', () => {
       expect(axiosInstance.get).toHaveBeenCalledWith('/posts-with-details');
     });
 
+    // 投稿の取得が終わらなくても、ログイン後すぐにモーダルを閉じる
+    it('should close the modal without waiting for the posts fetch', async () => {
+      axios.post.mockResolvedValueOnce({ data: { user: { id: 'user123', name: 'Test User' } } });
+      axiosInstance.get.mockReturnValueOnce(new Promise(() => {})); // 解決しない
+      const loginModalStore = useLoginModalStore();
+      const spy = vi.spyOn(loginModalStore, 'closeModal');
+      await wrapper.find('.gsi-material-button').trigger('click');
+      await flushPromises();
+      expect(spy).toHaveBeenCalled();
+    });
+
     // ポストデータのフェッチが失敗した場合のテスト
     it('should handle error during post fetch', async () => {
       axios.post.mockResolvedValueOnce({

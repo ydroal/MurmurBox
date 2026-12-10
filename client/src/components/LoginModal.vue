@@ -46,15 +46,13 @@ const handleGoogleLogin = async () => {
 
       // JWTトークンはHttpOnly Cookieに保存されるため、フロントで確認する必要はない
 
-      // 認証が完了したらデータをフェッチする
-      try {
-        await postsStore.fetchPostsWithDetail();
-      } catch (error) {
-        console.error('投稿データのフェッチに失敗しました:', error);
-      }
-
-      // 認証が完了したらモーダルを閉じる
+      // 認証が完了したらモーダルを閉じる(投稿の取得は待たない。遅いと、ログイン後に画面が切り替わるまで待たされるため)
       loginModalStore.closeModal();
+
+      // 投稿はバックグラウンドで取得する(失敗は store 側でエラーとして保持する)
+      postsStore.fetchPostsWithDetail().catch(error => {
+        console.error('投稿データのフェッチに失敗しました:', error);
+      });
     }
   } catch (error) {
     console.error('Google認証エラー:', error);
