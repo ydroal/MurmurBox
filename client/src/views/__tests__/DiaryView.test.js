@@ -336,6 +336,13 @@ describe('DiaryView.vue Tests', () => {
     });
   });
 
+  it('closes the detail pane when the selected diary is deleted', async () => {
+    expect(wrapper.vm.selectedDiary).not.toBeNull();
+    await wrapper.find('[data-testid="delete-button"]').trigger('click');
+    await flushPromises();
+    expect(wrapper.vm.selectedDiary).toBeNull();
+  });
+
   it('should fetch and display comments when the comments link is clicked', async () => {
     const commentsLink = wrapper.find('[data-testid="comments-link"]');
     expect(commentsLink.exists()).toBe(true);

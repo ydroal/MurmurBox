@@ -100,6 +100,12 @@ const deleteDiary = async postId => {
   try {
     await axiosInstance.delete(`/delete-post/${postId}`);
     alert('日記は削除されました');
+    // 削除した日記を表示中なら、本文の表示を閉じる(カレンダーに日記のない日が選択中のまま残らないように)
+    if (selectedDiary.value && selectedDiary.value.postId === postId) {
+      selectedDiary.value = null;
+      displayComments.value = false;
+      displayCorrections.value = false;
+    }
     await postsStore.fetchMyPosts(); // 再フェッチ
   } catch (error) {
     console.error(`Failed to delete post ${postId}:`, error);
