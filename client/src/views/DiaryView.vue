@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted, computed, watch } from 'vue';
+import { ref, onMounted, onUnmounted, computed, watch } from 'vue';
 import { useUserStore } from '@/stores/user';
 import { usePostsStore } from '@/stores/posts';
 import { useRouter } from 'vue-router';
@@ -9,6 +9,8 @@ import { formatDateUtc as formatDate, timeSince } from '@/utils/date';
 import BilingualCard from '@/components/BilingualCard.vue';
 import PrimaryButton from '@/components/PrimaryButton.vue';
 import UserAvatar from '@/components/UserAvatar.vue';
+import DiaryCalendar from '@/components/DiaryCalendar.vue';
+import { addMonths, dayKey, diariesInMonths, diaryDayMap, latestMonth, rangeLabel } from '@/utils/calendar';
 
 const userStore = useUserStore();
 const postsStore = usePostsStore();
@@ -25,12 +27,48 @@ const privacyLevel = ref(null);
 const correctionRequest = ref(false);
 const currentIndex = computed(() => diaries.value.findIndex(diary => diary.postId === selectedDiary.value.postId));
 
+// カレンダー: スマホは 1 か月、md 以上は 2 か月(右端が anchor)。一覧は表示中の月の日記だけを出す
+const monthsCount = ref(1);
+const anchorOverride = ref(null); // 月を切り替えたときだけ入る。それまでは最新の日記の月
+const anchor = computed(() => anchorOverride.value || latestMonth(diaries.value));
+const monthDiaries = computed(() => diariesInMonths(diaries.value, anchor.value, monthsCount.value));
+const diaryDays = computed(() => diaryDayMap(diaries.value));
+const selectedKey = computed(() => (selectedDiary.value ? dayKey(selectedDiary.value.createdAt) : null));
+const showPrevMonth = () => {
+  anchorOverride.value = addMonths(anchor.value, -1);
+};
+const showNextMonth = () => {
+  anchorOverride.value = addMonths(anchor.value, 1);
+};
+
+let mediaQuery = null;
+const syncMonthsCount = () => {
+  monthsCount.value = mediaQuery && mediaQuery.matches ? 2 : 1;
+};
+
 onMounted(async () => {
+  if (typeof window.matchMedia === 'function') {
+    mediaQuery = window.matchMedia('(min-width: 768px)');
+    syncMonthsCount();
+    mediaQuery.addEventListener('change', syncMonthsCount);
+  }
   if (userStore.user) {
     await postsStore.fetchMyPosts();
   } else {
     // router.push('/home');
     loginModalStore.openModal();
+  }
+});
+
+onUnmounted(() => {
+  if (mediaQuery) mediaQuery.removeEventListener('change', syncMonthsCount);
+});
+
+// 前後の日記で別の月に移ったときは、カレンダーと一覧もその月に合わせる
+watch(selectedDiary, newDiary => {
+  if (newDiary && !diariesInMonths([newDiary], anchor.value, monthsCount.value).length) {
+    const d = new Date(newDiary.createdAt);
+    anchorOverride.value = { year: d.getUTCFullYear(), month: d.getUTCMonth() };
   }
 });
 
@@ -173,9 +211,23 @@ const showPreviousDiary = () => {
       <h2 class="font-jp text-dark text-base font-light text-center mb-8">私の日記</h2>
     </div>
     <div class="flex flex-col items-center justify-center py-8 px-4">
+      <!-- カレンダー(月の切り替えと日の選択) -->
+      <DiaryCalendar
+        class="mb-6"
+        :anchor="anchor"
+        :count="monthsCount"
+        :diary-days="diaryDays"
+        :selected-key="selectedKey"
+        @prev="showPrevMonth"
+        @next="showNextMonth"
+        @select="showDiaryContent"
+      />
       <!---日記リスト --->
       <!-- スマホ: 列幅 1fr / 56px / 56px / 44px、行の高さ 52px。md 以上は幅 600px で中央(従来の列幅) -->
       <div class="w-full md:w-[600px]">
+        <p class="mb-2 text-xs font-semibold font-jp text-dark" data-testid="month-summary">
+          {{ rangeLabel(anchor, monthsCount) }}の日記 {{ monthDiaries.length }}件
+        </p>
         <div
           class="grid grid-cols-[1fr_56px_56px_44px] md:grid-cols-[2fr_1fr_1fr_1fr] items-end pb-2 md:pb-3 text-center text-xs md:text-sm font-jp text-dark border-b border-dark"
         >
@@ -185,7 +237,7 @@ const showPreviousDiary = () => {
           <div>削除</div>
         </div>
         <div
-          v-for="diary in diaries"
+          v-for="diary in monthDiaries"
           :key="diary.postId"
           class="grid grid-cols-[1fr_56px_56px_44px] md:grid-cols-[2fr_1fr_1fr_1fr] items-center md:items-stretch h-[52px] md:h-auto md:pt-2 md:pb-0.5 text-center text-xs font-jp text-dark border-b border-dark"
           :class="{ 'bg-dark/[0.07]': selectedDiary && selectedDiary.postId === diary.postId }"
