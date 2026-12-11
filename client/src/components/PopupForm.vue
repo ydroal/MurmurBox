@@ -110,7 +110,7 @@ onUnmounted(() => {
       <div class="p-4 w-full max-w-lg h-full md:h-auto">
         <div class="relative p-4 bg-white rounded-lg shadow dark:bg-gray-800 md:p-8">
           <button
-            class="absolute -top-[0.6rem] -right-[0.8rem] w-7 h-7 rounded-full bg-[#313539] text-[#f4f2f0] text-lg font-thin leading-7 text-center border-none cursor-pointer"
+            class="absolute -top-[0.6rem] -right-[0.8rem] w-7 h-7 rounded-full bg-dark text-ivory text-lg font-thin leading-7 text-center border-none cursor-pointer"
             @click="closePopup"
           >
             &#10005;

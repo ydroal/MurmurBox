@@ -40,7 +40,7 @@ textarea::-webkit-scrollbar {
 }
 
 textarea::-webkit-scrollbar-track {
-  background: #EFEDE8; /* トラックの背景色 */
+  background: var(--custom-ivory); /* トラックの背景色 */
 }
 
 textarea::-webkit-scrollbar-thumb {

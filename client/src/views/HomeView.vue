@@ -227,7 +227,7 @@ onUnmounted(() => document.removeEventListener('click', handleDocumentClick));
 }
 
 .checkbox label:has(:checked)::before {
-  background-color: #deaa5a;
+  background-color: var(--custom-orange);
   border: none;
 }
 
