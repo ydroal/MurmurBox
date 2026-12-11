@@ -147,6 +147,21 @@ describe('DiaryView.vue Tests', () => {
     expect(diaries[0].find('[data-testid="diary-date"]').text()).toContain('2023/01/01 00:00');
   });
 
+  it('renders every diary with its postId as the list key', async () => {
+    const original = mockPostsStore.myPosts;
+    mockPostsStore.myPosts = [
+      { ...original[0], postId: 'a', createdAt: '2023-01-02T00:00:00Z' },
+      { ...original[0], postId: 'b', createdAt: '2023-01-01T00:00:00Z' }
+    ];
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    wrapper.unmount();
+    wrapper = mountComponent();
+    await flushPromises();
+    expect(wrapper.findAll('[data-testid="diaries"]').length).toBe(2);
+    expect(warn.mock.calls.flat().join(' ')).not.toContain('key');
+    mockPostsStore.myPosts = original;
+  });
+
   it('should fetch and display comments when the comments link is clicked', async () => {
     const commentsLink = wrapper.find('[data-testid="comments-link"]');
     expect(commentsLink.exists()).toBe(true);

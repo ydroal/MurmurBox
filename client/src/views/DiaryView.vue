@@ -454,7 +454,7 @@ const showPreviousDiary = () => {
       </div>
       <div
         v-for="diary in diaries"
-        :key="diary.id"
+        :key="diary.postId"
         class="flex justify-around w-1/2 pt-2 pb-0.5 text-center text-xs font-jp text-dark border-b border-dark"
         data-testid="diaries"
       >
