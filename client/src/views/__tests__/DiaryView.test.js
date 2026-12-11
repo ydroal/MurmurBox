@@ -147,6 +147,202 @@ describe('DiaryView.vue Tests', () => {
     expect(diaries[0].find('[data-testid="diary-date"]').text()).toContain('2023/01/01 00:00');
   });
 
+  it('renders every diary with its postId as the list key', async () => {
+    const original = mockPostsStore.myPosts;
+    mockPostsStore.myPosts = [
+      { ...original[0], postId: 'a', createdAt: '2023-01-02T00:00:00Z' },
+      { ...original[0], postId: 'b', createdAt: '2023-01-01T00:00:00Z' }
+    ];
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    wrapper.unmount();
+    wrapper = mountComponent();
+    await flushPromises();
+    expect(wrapper.findAll('[data-testid="diaries"]').length).toBe(2);
+    expect(warn.mock.calls.flat().join(' ')).not.toContain('key');
+    mockPostsStore.myPosts = original;
+  });
+
+  it('highlights the selected row and labels the delete button', async () => {
+    await flushPromises();
+    const row = wrapper.find('[data-testid="diaries"]');
+    expect(row.classes()).toContain('bg-dark/[0.07]');
+    expect(row.find('[data-testid="delete-button"]').attributes('aria-label')).toBe('削除');
+  });
+
+  it('puts the language toggle above the card and switches JP/AI text', async () => {
+    const html = wrapper.html();
+    expect(html.indexOf('JP / FR')).toBeLessThan(html.indexOf('こんにちは'));
+    await wrapper.find('input[value="ai"]').setValue(true);
+    expect(wrapper.text()).toContain('AI');
+  });
+
+  it('shows only the navigation button that has a target', async () => {
+    const original = mockPostsStore.myPosts;
+    mockPostsStore.myPosts = [
+      { ...original[0], postId: 'a', createdAt: '2023-01-02T00:00:00Z' },
+      { ...original[0], postId: 'b', createdAt: '2023-01-01T00:00:00Z' }
+    ];
+    wrapper.unmount();
+    wrapper = mountComponent();
+    await flushPromises();
+    wrapper.vm.selectedDiary = mockPostsStore.myPosts[0]; // 最新
+    await flushPromises();
+    expect(wrapper.text()).toContain('次の日記');
+    expect(wrapper.text()).not.toContain('前の日記');
+    mockPostsStore.myPosts = original;
+  });
+
+  describe('calendar', () => {
+    const setPosts = posts => {
+      mockPostsStore.myPosts = posts;
+    };
+    const remount = async () => {
+      wrapper.unmount();
+      wrapper = mountComponent();
+      await flushPromises();
+    };
+    let original;
+    beforeEach(() => {
+      original = mockPostsStore.myPosts;
+    });
+    afterEach(() => {
+      mockPostsStore.myPosts = original;
+    });
+
+    it('starts at the month of the newest diary and lists only that month', async () => {
+      setPosts([
+        { ...original[0], postId: 'a', createdAt: '2026-12-02T10:00:00Z' },
+        { ...original[0], postId: 'b', createdAt: '2026-11-28T10:00:00Z' }
+      ]);
+      await remount();
+      expect(wrapper.find('[data-testid="calendar-month"]').text()).toBe('2026年12月');
+      expect(wrapper.findAll('[data-testid="diaries"]').length).toBe(1);
+      expect(wrapper.find('[data-testid="month-summary"]').text()).toContain('12月の日記 1件');
+    });
+
+    it('switches the list when the month changes', async () => {
+      setPosts([
+        { ...original[0], postId: 'a', createdAt: '2026-12-02T10:00:00Z' },
+        { ...original[0], postId: 'b', createdAt: '2026-11-28T10:00:00Z' }
+      ]);
+      await remount();
+      await wrapper.find('[data-testid="calendar-prev"]').trigger('click');
+      expect(wrapper.find('[data-testid="calendar-month"]').text()).toBe('2026年11月');
+      expect(wrapper.findAll('[data-testid="diaries"]').length).toBe(1);
+      expect(wrapper.find('[data-testid="month-summary"]').text()).toContain('11月の日記 1件');
+    });
+
+    it('selects the diary when a day is tapped', async () => {
+      setPosts([
+        { ...original[0], postId: 'a', jpText: '十二月', createdAt: '2026-12-02T10:00:00Z' },
+        { ...original[0], postId: 'b', jpText: '十一月', createdAt: '2026-11-28T10:00:00Z' }
+      ]);
+      await remount();
+      await wrapper.find('[data-testid="day-2026-12-02"]').trigger('click');
+      expect(wrapper.vm.selectedDiary.postId).toBe('a');
+      expect(wrapper.text()).toContain('十二月');
+      expect(wrapper.find('[data-testid="day-2026-12-02"]').attributes('aria-pressed')).toBe('true');
+    });
+
+    it('follows the month when previous/next diary moves to another month', async () => {
+      setPosts([
+        { ...original[0], postId: 'a', createdAt: '2026-12-02T10:00:00Z' },
+        { ...original[0], postId: 'b', createdAt: '2026-11-28T10:00:00Z' }
+      ]);
+      await remount();
+      wrapper.vm.selectedDiary = mockPostsStore.myPosts[0];
+      await flushPromises();
+      wrapper.vm.showPreviousDiary();
+      await flushPromises();
+      expect(wrapper.find('[data-testid="calendar-month"]').text()).toBe('2026年11月');
+    });
+
+    it('does not break with no diaries', async () => {
+      setPosts([]);
+      await remount();
+      expect(wrapper.findAll('[data-testid="diaries"]').length).toBe(0);
+      expect(wrapper.find('[data-testid="month-summary"]').text()).toContain('0件');
+    });
+
+    it('shows two months and lists both when the screen is wide', async () => {
+      const originalMatchMedia = window.matchMedia;
+      window.matchMedia = vi.fn(() => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
+      try {
+        setPosts([
+          { ...original[0], postId: 'a', createdAt: '2026-12-02T10:00:00Z' },
+          { ...original[0], postId: 'b', createdAt: '2026-11-28T10:00:00Z' },
+          { ...original[0], postId: 'c', createdAt: '2026-10-05T10:00:00Z' }
+        ]);
+        await remount();
+        expect(wrapper.findAll('[data-testid="calendar-month"]').map(m => m.text())).toEqual([
+          '2026年11月',
+          '2026年12月'
+        ]);
+        expect(wrapper.findAll('[data-testid="diaries"]').length).toBe(2);
+        expect(wrapper.find('[data-testid="month-summary"]').text()).toContain('11〜12月の日記 2件');
+      } finally {
+        window.matchMedia = originalMatchMedia;
+      }
+    });
+
+    it('follows media query changes and removes the listener on unmount', async () => {
+      const originalMatchMedia = window.matchMedia;
+      let listener;
+      const removeEventListener = vi.fn();
+      const mql = {
+        matches: false,
+        addEventListener: vi.fn((_, fn) => (listener = fn)),
+        removeEventListener
+      };
+      window.matchMedia = vi.fn(() => mql);
+      try {
+        setPosts([
+          { ...original[0], postId: 'a', createdAt: '2026-12-02T10:00:00Z' },
+          { ...original[0], postId: 'b', createdAt: '2026-11-28T10:00:00Z' }
+        ]);
+        await remount();
+        expect(wrapper.findAll('[data-testid="calendar-month"]').length).toBe(1);
+        mql.matches = true;
+        listener();
+        await flushPromises();
+        expect(wrapper.findAll('[data-testid="calendar-month"]').length).toBe(2);
+        wrapper.unmount();
+        expect(removeEventListener).toHaveBeenCalled();
+      } finally {
+        window.matchMedia = originalMatchMedia;
+      }
+    });
+
+    it('moves to the next month with the next button', async () => {
+      setPosts([
+        { ...original[0], postId: 'a', createdAt: '2026-12-02T10:00:00Z' },
+        { ...original[0], postId: 'b', createdAt: '2026-11-28T10:00:00Z' }
+      ]);
+      await remount();
+      await wrapper.find('[data-testid="calendar-prev"]').trigger('click');
+      await wrapper.find('[data-testid="calendar-next"]').trigger('click');
+      expect(wrapper.find('[data-testid="calendar-month"]').text()).toBe('2026年12月');
+    });
+
+    it('lists every diary of a day but selects the newest one from the calendar', async () => {
+      setPosts([
+        { ...original[0], postId: 'late', jpText: '夜', createdAt: '2026-12-02T20:00:00Z' },
+        { ...original[0], postId: 'early', jpText: '朝', createdAt: '2026-12-02T08:00:00Z' }
+      ]);
+      await remount();
+      expect(wrapper.findAll('[data-testid="diaries"]').length).toBe(2);
+      await wrapper.find('[data-testid="day-2026-12-02"]').trigger('click');
+      expect(wrapper.vm.selectedDiary.postId).toBe('late');
+    });
+  });
+
+  it('closes the detail pane when the selected diary is deleted', async () => {
+    expect(wrapper.vm.selectedDiary).not.toBeNull();
+    await wrapper.find('[data-testid="delete-button"]').trigger('click');
+    await flushPromises();
+    expect(wrapper.vm.selectedDiary).toBeNull();
+  });
+
   it('should fetch and display comments when the comments link is clicked', async () => {
     const commentsLink = wrapper.find('[data-testid="comments-link"]');
     expect(commentsLink.exists()).toBe(true);
