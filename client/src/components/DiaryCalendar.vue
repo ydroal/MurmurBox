@@ -13,7 +13,7 @@ const props = defineProps({
 });
 const emit = defineEmits(['prev', 'next', 'select']);
 
-const WEEKDAYS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+const WEEKDAYS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
 
 const months = computed(() =>
   monthsFrom(props.anchor, props.count).map(m => ({
@@ -32,7 +32,7 @@ const cellLabel = (month, cell) => `${month.month + 1}月${cell.day}日、日記
   <div class="flex justify-center gap-x-6 lg:gap-x-12" data-testid="diary-calendar">
     <div v-for="(m, i) in months" :key="`${m.year}-${m.month}`" class="w-[308px] md:w-[280px]">
       <!-- 月名と前後の月へのボタン -->
-      <div class="flex items-center justify-between h-11">
+      <div class="flex items-center justify-between h-11 mb-5">
         <button
           v-if="i === 0"
           type="button"
@@ -59,8 +59,8 @@ const cellLabel = (month, cell) => `${month.month + 1}月${cell.day}日、日記
       </div>
 
       <!-- 曜日(月曜始まり) -->
-      <div class="grid grid-cols-7 mt-2 text-center text-xs text-dark" aria-hidden="true">
-        <span v-for="(w, wi) in WEEKDAYS" :key="wi">{{ w }}</span>
+      <div class="grid grid-cols-7 mt-2 mb-4 text-center text-xs text-dark" aria-hidden="true">
+        <span v-for="(w, wi) in WEEKDAYS" :key="wi" class="font-semibold">{{ w }}</span>
       </div>
 
       <!-- 日付 -->

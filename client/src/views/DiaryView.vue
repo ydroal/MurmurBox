@@ -216,10 +216,10 @@ const showPreviousDiary = () => {
     <div class="pt-14 md:pt-[104px] lg:pt-24 px-0 md:px-4 lg:px-5">
       <h2 class="font-jp text-dark text-base font-light text-center mb-8">私の日記</h2>
     </div>
-    <div class="flex flex-col items-center justify-center py-8 px-4">
+    <div class="flex flex-col items-center justify-center pb-8 px-4">
       <!-- カレンダー(月の切り替えと日の選択) -->
       <DiaryCalendar
-        class="mb-6"
+        class="mb-8"
         :anchor="anchor"
         :count="monthsCount"
         :diary-days="diaryDays"
@@ -230,8 +230,8 @@ const showPreviousDiary = () => {
       />
       <!---日記リスト --->
       <!-- スマホ: 列幅 1fr / 56px / 56px / 44px、行の高さ 52px。md 以上は幅 600px で中央(従来の列幅) -->
-      <div class="w-full md:w-[600px]">
-        <p class="mb-2 text-xs font-semibold font-jp text-dark" data-testid="month-summary">
+      <div class="w-full md:w-[600px] mb-4">
+        <p class="mb-5 text-xs font-semibold font-jp text-dark" data-testid="month-summary">
           {{ rangeLabel(anchor, monthsCount) }}の日記 {{ monthDiaries.length }}件
         </p>
         <div
@@ -415,10 +415,10 @@ const showPreviousDiary = () => {
               class="expansion w-full h-11 text-sm font-jp text-dark"
               @click="showNextDiary"
             >
-              ‹ 前の日記
+              ‹ &nbsp;前の日記
             </button>
           </div>
-          <div class="w-px my-2 bg-dark/30" aria-hidden="true"></div>
+          <div class="w-px my-3 bg-dark/30" aria-hidden="true"></div>
           <div class="flex-1 flex justify-center">
             <button
               type="button"
@@ -426,7 +426,7 @@ const showPreviousDiary = () => {
               class="expansion w-full h-11 text-sm font-jp text-dark"
               @click="showPreviousDiary"
             >
-              次の日記 ›
+              次の日記&nbsp; ›
             </button>
           </div>
         </div>

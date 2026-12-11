@@ -20,7 +20,7 @@ describe('DiaryCalendar.vue', () => {
   it('shows one month with a Monday-first weekday row', () => {
     const wrapper = mountCalendar();
     expect(wrapper.findAll('[data-testid="calendar-month"]').map(m => m.text())).toEqual(['2026年12月']);
-    expect(wrapper.find('.grid-cols-7').text().replace(/\s/g, '')).toBe('MTWTFSS');
+    expect(wrapper.find('.grid-cols-7').text().replace(/\s/g, '')).toBe('LMMJVSD');
     // 2026-12-01 は火曜。先頭の週の月曜は前月 30 日
     expect(wrapper.find('[data-testid="day-2026-11-30"]').exists()).toBe(true);
   });
