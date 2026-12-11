@@ -162,6 +162,13 @@ describe('DiaryView.vue Tests', () => {
     mockPostsStore.myPosts = original;
   });
 
+  it('highlights the selected row and labels the delete button', async () => {
+    await flushPromises();
+    const row = wrapper.find('[data-testid="diaries"]');
+    expect(row.classes()).toContain('bg-dark/[0.07]');
+    expect(row.find('[data-testid="delete-button"]').attributes('aria-label')).toBe('削除');
+  });
+
   it('should fetch and display comments when the comments link is clicked', async () => {
     const commentsLink = wrapper.find('[data-testid="comments-link"]');
     expect(commentsLink.exists()).toBe(true);

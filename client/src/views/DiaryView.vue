@@ -174,31 +174,43 @@ const showPreviousDiary = () => {
     </div>
     <div class="flex flex-col items-center justify-center py-8 px-4">
       <!---日記リスト --->
-      <div class="flex justify-around w-1/2 pb-3 text-center text-sm font-jp text-dark border-b border-dark">
-        <div class="flex-none w-2/5">日付</div>
-        <div class="flex-none w-1/5">コメント</div>
-        <div class="flex-none w-1/5">添削</div>
-        <div class="flex-none w-1/5">削除</div>
-      </div>
-      <div
-        v-for="diary in diaries"
-        :key="diary.postId"
-        class="flex justify-around w-1/2 pt-2 pb-0.5 text-center text-xs font-jp text-dark border-b border-dark"
-        data-testid="diaries"
-      >
-        <div class="flex-none w-2/5">
-          <a href="#" @click.prevent="showDiaryContent(diary)">
-            <span class="expansion inline-block text-orange" data-testid="diary-date">
-              {{ formatDate(diary.createdAt) }}
-            </span>
-          </a>
+      <!-- スマホ: 列幅 1fr / 56px / 56px / 44px、行の高さ 52px。md 以上は幅 600px で中央(従来の列幅) -->
+      <div class="w-full md:w-[600px]">
+        <div
+          class="grid grid-cols-[1fr_56px_56px_44px] md:grid-cols-[2fr_1fr_1fr_1fr] items-end pb-2 md:pb-3 text-center text-xs md:text-sm font-jp text-dark border-b border-dark"
+        >
+          <div class="w-[106px] md:w-auto">日付</div>
+          <div>コメント</div>
+          <div>添削</div>
+          <div>削除</div>
         </div>
-        <div class="flex-none w-1/5">{{ diary.commentCount }}</div>
-        <div class="flex-none w-1/5">{{ diary.correctionCount }}</div>
-        <div class="flex-none w-1/5">
-          <button type="button" @click="deleteDiary(diary.postId)" data-testid="delete-button">
-            <img src="@/assets/icons/icon_trash.svg" alt="trash" class="expansion w-5 h-5" />
-          </button>
+        <div
+          v-for="diary in diaries"
+          :key="diary.postId"
+          class="grid grid-cols-[1fr_56px_56px_44px] md:grid-cols-[2fr_1fr_1fr_1fr] items-center md:items-stretch h-[52px] md:h-auto md:pt-2 md:pb-0.5 text-center text-xs font-jp text-dark border-b border-dark"
+          :class="{ 'bg-dark/[0.07]': selectedDiary && selectedDiary.postId === diary.postId }"
+          data-testid="diaries"
+        >
+          <div class="text-left pl-2 md:pl-0 md:text-center">
+            <a href="#" @click.prevent="showDiaryContent(diary)">
+              <span class="expansion inline-block text-orange" data-testid="diary-date">
+                {{ formatDate(diary.createdAt) }}
+              </span>
+            </a>
+          </div>
+          <div>{{ diary.commentCount }}</div>
+          <div>{{ diary.correctionCount }}</div>
+          <div class="flex justify-center">
+            <button
+              type="button"
+              class="w-11 h-11 md:w-auto md:h-auto flex items-center justify-center"
+              aria-label="削除"
+              @click="deleteDiary(diary.postId)"
+              data-testid="delete-button"
+            >
+              <img src="@/assets/icons/icon_trash.svg" alt="" class="expansion w-5 h-5" aria-hidden="true" />
+            </button>
+          </div>
         </div>
       </div>
       <!-- 日記の内容表示部分 -->
