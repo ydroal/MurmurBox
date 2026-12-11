@@ -169,6 +169,13 @@ describe('DiaryView.vue Tests', () => {
     expect(row.find('[data-testid="delete-button"]').attributes('aria-label')).toBe('削除');
   });
 
+  it('puts the language toggle above the card and switches JP/AI text', async () => {
+    const html = wrapper.html();
+    expect(html.indexOf('JP / FR')).toBeLessThan(html.indexOf('こんにちは'));
+    await wrapper.find('input[value="ai"]').setValue(true);
+    expect(wrapper.text()).toContain('AI');
+  });
+
   it('should fetch and display comments when the comments link is clicked', async () => {
     const commentsLink = wrapper.find('[data-testid="comments-link"]');
     expect(commentsLink.exists()).toBe(true);

@@ -214,9 +214,20 @@ const showPreviousDiary = () => {
         </div>
       </div>
       <!-- 日記の内容表示部分 -->
-      <div v-if="selectedDiary" class="w-full mt-12 mb-4">
-        <div class="flex items-center">
-          <span class="text-dark text-sm font-en ml-auto mb-2 pr-2">{{ formatDate(selectedDiary.createdAt) }}</span>
+      <div v-if="selectedDiary" class="w-full mt-8 md:mt-12 mb-4">
+        <!-- 本文の上に 1 行: 左に表示言語の切り替え、右に日時 -->
+        <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 mb-3 px-1">
+          <span class="segmented" role="radiogroup" aria-label="テキスト表示切り替え">
+            <label>
+              <input type="radio" name="text-display" value="jp" checked v-model="selectedLanguage" />
+              <span class="label">JP / FR</span>
+            </label>
+            <label>
+              <input type="radio" name="text-display" value="ai" v-model="selectedLanguage" />
+              <span class="label">AI / FR</span>
+            </label>
+          </span>
+          <span class="text-dark text-xs font-en ml-auto">{{ formatDate(selectedDiary.createdAt) }}</span>
         </div>
         <BilingualCard
           :left-label="selectedLanguage === 'jp' ? 'JP' : 'AI'"
@@ -225,22 +236,28 @@ const showPreviousDiary = () => {
           :right-text="selectedDiary.frText"
           inner
         />
-        <!-- コメント＆添削 -->
-        <div v-if="!selectedDiary.privacyLevel" class="flex justify-end items-center mt-3 mr-2">
-          <span
+        <!-- コメント＆添削(アイコン + 名前 + 件数) -->
+        <div v-if="!selectedDiary.privacyLevel" class="flex justify-end items-center mt-1 mr-1">
+          <button
+            type="button"
+            class="expansion inline-flex items-center gap-1 h-11 px-2 text-[13px] font-jp text-dark"
             @click="showCorrections(selectedDiary.postId, selectedDiary.correctionCount)"
-            class="ml-[0.5em] text-sm font-jp text-orange hover:text-orange-700 expansion"
             data-testid="corrections-link"
           >
-            添削 ({{ selectedDiary.correctionCount }})
-          </span>
-          <span
+            <img src="@/assets/icons/icon_edited.svg" alt="" class="w-5 h-5" aria-hidden="true" />
+            添削 {{ selectedDiary.correctionCount }}
+            <span aria-hidden="true">›</span>
+          </button>
+          <button
+            type="button"
+            class="expansion inline-flex items-center gap-1 h-11 px-2 text-[13px] font-jp text-dark"
             @click="showComments(selectedDiary.postId, selectedDiary.commentCount)"
-            class="ml-4 text-sm font-jp text-orange hover:text-orange-700 expansion"
             data-testid="comments-link"
           >
-            コメント ({{ selectedDiary.commentCount }})
-          </span>
+            <img src="@/assets/icons/icon_comment.svg" alt="" class="w-5 h-5" aria-hidden="true" />
+            コメント {{ selectedDiary.commentCount }}
+            <span aria-hidden="true">›</span>
+          </button>
         </div>
         <!-- 添削セクション -->
         <div v-if="displayCorrections" class="flex flex-col items-center">
@@ -249,14 +266,14 @@ const showPreviousDiary = () => {
           <div
             v-for="correction in corrections"
             :key="correction.correctionId"
-            class="flex justify-between w-1/2 py-6 px-4 mb-8 bg-white/50 rounded-3xl"
+            class="flex justify-between w-full md:w-1/2 py-6 px-4 mb-4 md:mb-8 bg-white/50 rounded-3xl"
             data-testid="correction-item"
           >
-            <div class="flex items-center space-x-4">
+            <div class="flex items-start md:items-center space-x-4">
               <!-- ユーザーアイコン -->
               <UserAvatar
                 :src="correction.profileImageUrl"
-                class="w-11 h-11 rounded-full object-cover"
+                class="w-8 h-8 md:w-11 md:h-11 rounded-full object-cover"
                 :alt="correction.username"
               />
               <!-- 添削内容 -->
@@ -277,14 +294,14 @@ const showPreviousDiary = () => {
           <div
             v-for="comment in comments"
             :key="comment.commentId"
-            class="flex justify-between w-1/2 py-6 px-4 mb-8 bg-white/50 rounded-3xl"
+            class="flex justify-between w-full md:w-1/2 py-6 px-4 mb-4 md:mb-8 bg-white/50 rounded-3xl"
             data-testid="comment-item"
           >
-            <div class="flex items-center space-x-4">
+            <div class="flex items-start md:items-center space-x-4">
               <!-- ユーザーアイコン -->
               <UserAvatar
                 :src="comment.profileImageUrl"
-                class="w-11 h-11 rounded-full object-cover"
+                class="w-8 h-8 md:w-11 md:h-11 rounded-full object-cover"
                 :alt="comment.username"
               />
               <!-- コメント内容 -->
@@ -300,22 +317,6 @@ const showPreviousDiary = () => {
         </div>
         <!-- 変更ボタン類 -->
         <div class="flex flex-col justify-center items-center mt-5">
-          <!-- テキスト表示切り替え -->
-          <div class="flex justify-start w-[40%] mb-4">
-            <p class="font-jp text-dark text-sm font-semibold text-left flex-none w-[60%] pt-1">テキスト表示切り替え</p>
-            <p class="flex-none w-[40%]">
-              <span class="segmented">
-                <label>
-                  <input type="radio" name="text-display" value="jp" checked v-model="selectedLanguage" />
-                  <span class="label">JP / FR</span>
-                </label>
-                <label>
-                  <input type="radio" name="text-display" value="ai" v-model="selectedLanguage" />
-                  <span class="label">AI / FR</span>
-                </label>
-              </span>
-            </p>
-          </div>
           <!-- 公開範囲変更 -->
           <div class="flex justify-start w-[40%] mb-4">
             <div class="flex flex-col -mt-[0.2rem] flex-none w-[60%]">
@@ -391,6 +392,7 @@ const showPreviousDiary = () => {
   /* 右端以外の枠線 */
   border: 1px var(--custom-orange);
   border-style: solid none solid solid;
+  box-sizing: border-box;
 
   /* 隙間を詰める */
   float: left;
@@ -402,10 +404,18 @@ const showPreviousDiary = () => {
   font-weight: 600;
 
   cursor: pointer;
-  padding: 6px;
-  width: 80px;
-  height: 30px;
-  line-height: 15px;
+  padding: 8px 6px;
+  width: 88px;
+  height: 36px;
+  line-height: 18px;
+}
+@media (min-width: 768px) {
+  .segmented .label {
+    padding: 6px;
+    width: 80px;
+    height: 30px;
+    line-height: 15px;
+  }
 }
 /* 先頭のもの */
 .segmented :first-child .label {
