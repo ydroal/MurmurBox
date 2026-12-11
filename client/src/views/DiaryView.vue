@@ -315,14 +315,16 @@ const showPreviousDiary = () => {
             </div>
           </div>
         </div>
-        <!-- 変更ボタン類 -->
-        <div class="flex flex-col justify-center items-center mt-5">
+        <!-- 変更ボタン類(スマホは面に 2 行、md 以上は面なしで幅 420px) -->
+        <div
+          class="w-full md:w-[420px] mx-auto mt-5 px-4 md:px-0 bg-white/50 md:bg-transparent rounded-3xl md:rounded-none"
+        >
           <!-- 公開範囲変更 -->
-          <div class="flex justify-start w-[40%] mb-4">
-            <div class="flex flex-col -mt-[0.2rem] flex-none w-[60%]">
-              <p class="font-jp text-dark text-sm font-semibold mb-0.5">公開範囲</p>
+          <div class="flex items-center justify-between md:justify-start min-h-[72px] md:min-h-0 md:mb-4">
+            <div class="flex flex-col flex-none md:w-[60%]">
+              <p class="font-jp text-dark text-[13px] md:text-sm font-semibold mb-0.5">公開範囲</p>
               <fieldset class="checkbox flex items-start">
-                <label for="privacy-checkbox" class="ml-0 text-sm font-jp text-dark">
+                <label for="privacy-checkbox" class="ml-0 min-h-[44px] md:min-h-0 text-sm font-jp text-dark">
                   <input id="privacy-checkbox" type="checkbox" v-model="privacyLevel" />
                   Private
                 </label>
@@ -331,11 +333,13 @@ const showPreviousDiary = () => {
             <PrimaryButton @click="updatePrivacyLevel" size="sm">Update</PrimaryButton>
           </div>
           <!-- 添削リクエスト変更 -->
-          <div class="flex justify-start w-[40%] mb-5">
-            <div class="flex flex-col -mt-[0.2rem] flex-none w-[60%]">
-              <p class="font-jp text-dark text-sm font-semibold mb-0.5">添削リクエスト</p>
+          <div
+            class="flex items-center justify-between md:justify-start min-h-[72px] md:min-h-0 border-t border-dark/20 md:border-t-0 md:mb-5"
+          >
+            <div class="flex flex-col flex-none md:w-[60%]">
+              <p class="font-jp text-dark text-[13px] md:text-sm font-semibold mb-0.5">添削リクエスト</p>
               <fieldset class="checkbox flex items-start">
-                <label for="correction-checkbox" class="ml-0 text-sm font-jp text-dark">
+                <label for="correction-checkbox" class="ml-0 min-h-[44px] md:min-h-0 text-sm font-jp text-dark">
                   <input id="correction-checkbox" type="checkbox" v-model="correctionRequest" />
                   ユーザー添削
                 </label>
@@ -344,20 +348,29 @@ const showPreviousDiary = () => {
             <PrimaryButton @click="updateCorrectionRequest" size="sm">Update</PrimaryButton>
           </div>
         </div>
-        <!-- 前の日記、次の日記 -->
-        <div class="flex justify-center items-center my-4 w-full px-12">
-          <a href="#" v-if="currentIndex > 0" class="text-sm font-jp text-dark expansion" @click="showNextDiary">
-            &lt; &nbsp;&nbsp;前の日記
-          </a>
-          <span class="mx-4 text-sm font-jp text-dark">｜</span>
-          <a
-            href="#"
-            v-if="currentIndex < diaries.length - 1"
-            class="text-sm font-jp text-dark expansion"
-            @click="showPreviousDiary"
-          >
-            次の日記&nbsp;&nbsp; &gt;
-          </a>
+        <!-- 前の日記、次の日記(2 等分、間に縦線。ない側は出さない) -->
+        <div class="flex items-stretch my-4 w-full md:w-[420px] mx-auto">
+          <div class="flex-1 flex justify-center">
+            <button
+              type="button"
+              v-if="currentIndex > 0"
+              class="expansion w-full h-11 text-sm font-jp text-dark"
+              @click="showNextDiary"
+            >
+              ‹ 前の日記
+            </button>
+          </div>
+          <div class="w-px my-2 bg-dark/30" aria-hidden="true"></div>
+          <div class="flex-1 flex justify-center">
+            <button
+              type="button"
+              v-if="currentIndex < diaries.length - 1"
+              class="expansion w-full h-11 text-sm font-jp text-dark"
+              @click="showPreviousDiary"
+            >
+              次の日記 ›
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -464,6 +477,7 @@ const showPreviousDiary = () => {
   border-radius: 3px;
   background-color: transparent;
   border: solid var(--custom-dark);
+  border-width: 1.5px !important;
 }
 
 .checkbox label:has(:checked)::before {
@@ -473,9 +487,9 @@ const showPreviousDiary = () => {
 
 .checkbox label:has(:checked)::after {
   position: absolute;
-  top: 6px;
-  left: 6px;
-  transform: rotate(45deg);
+  top: 50%;
+  left: 8px;
+  transform: translate(-50%, -50%) rotate(45deg);
   width: 4px;
   height: 8px;
   border: solid #fff;

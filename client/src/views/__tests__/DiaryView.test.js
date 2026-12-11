@@ -176,6 +176,22 @@ describe('DiaryView.vue Tests', () => {
     expect(wrapper.text()).toContain('AI');
   });
 
+  it('shows only the navigation button that has a target', async () => {
+    const original = mockPostsStore.myPosts;
+    mockPostsStore.myPosts = [
+      { ...original[0], postId: 'a', createdAt: '2023-01-02T00:00:00Z' },
+      { ...original[0], postId: 'b', createdAt: '2023-01-01T00:00:00Z' }
+    ];
+    wrapper.unmount();
+    wrapper = mountComponent();
+    await flushPromises();
+    wrapper.vm.selectedDiary = mockPostsStore.myPosts[0]; // 最新
+    await flushPromises();
+    expect(wrapper.text()).toContain('次の日記');
+    expect(wrapper.text()).not.toContain('前の日記');
+    mockPostsStore.myPosts = original;
+  });
+
   it('should fetch and display comments when the comments link is clicked', async () => {
     const commentsLink = wrapper.find('[data-testid="comments-link"]');
     expect(commentsLink.exists()).toBe(true);
